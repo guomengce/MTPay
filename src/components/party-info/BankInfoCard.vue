@@ -48,18 +48,20 @@ const tone = computed(() => 'is-bank');
 const title = computed(() => props.title || t('whitelist.bankInfo'));
 const payerKeys = [
   'bank_name',
+  'bank_country',
   'bank_account',
+  'remittance_purpose',
   'swift',
   'intermediary_swift',
-  'remittance_purpose',
   'remark',
 ];
 const payeeKeys = [
   'bank_name',
+  'bank_country',
   'bank_account',
+  'remittance_purpose',
   'swift',
   'intermediary_swift',
-  'remittance_purpose',
   'remark',
 ];
 const fields = computed(() =>

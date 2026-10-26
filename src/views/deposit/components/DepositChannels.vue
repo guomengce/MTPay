@@ -32,15 +32,10 @@
       </div>
     </div>
 
-    <aside class="deposit-channels__notice">
+    <aside v-if="noticeLines.length" class="deposit-channels__notice">
       <strong>{{ t('deposit.warmReminder') }}</strong>
       <ul>
-        <li>{{ t('deposit.depositNoticeUnsupportedNetworks') }}</li>
-        <li>{{ t('deposit.depositNoticeAsset') }}</li>
-        <li>{{ t('deposit.depositNoticeConfirmations') }}</li>
-        <li>{{ t('deposit.depositNoticeMinimum') }}</li>
-        <li>{{ t('deposit.depositNoticeAddress') }}</li>
-        <li>{{ t('deposit.depositNoticeSecurity') }}</li>
+        <li v-for="(line, index) in noticeLines" :key="index">{{ line }}</li>
       </ul>
     </aside>
   </section>
@@ -54,12 +49,27 @@ import QrcodeVue from 'qrcode.vue';
 import type { DepositChannelItem } from '@/api/modules/deposit';
 import { useDepositSelection } from '../composables/useDepositSelection';
 
-const props = defineProps<{ channels: DepositChannelItem[]; channelsLoading?: boolean }>();
+const props = defineProps<{ channels: DepositChannelItem[]; channelsLoading?: boolean; notice?: string }>();
 const { t } = useI18n();
 const { currencyCode, networkCode, currencies, networkChannels, activeChannel } = useDepositSelection(
   () => props.channelsLoading ? [] : props.channels,
 );
 const address = computed(() => activeChannel.value?.receiving_address.address ?? '');
+const noticeLines = computed(() => {
+  const rawNotice = props.notice?.trim();
+  if (!rawNotice) return [];
+
+  const parsedNotice = new DOMParser().parseFromString(rawNotice, 'text/html');
+  const listItems = Array.from(parsedNotice.querySelectorAll('li'))
+    .map((item) => item.textContent?.trim() ?? '')
+    .filter(Boolean);
+  if (listItems.length) return listItems;
+
+  return (parsedNotice.body.textContent ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+});
 
 async function copyAddress() {
   if (!address.value) return;
@@ -76,6 +86,7 @@ async function copyAddress() {
 .deposit-channels {
   display: grid;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 24px;
   border: 1px solid #e5edf3;
@@ -84,6 +95,7 @@ async function copyAddress() {
 
   &__selectors {
     display: grid;
+    min-width: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
@@ -93,14 +105,15 @@ async function copyAddress() {
     min-width: 0;
     gap: 10px;
 
-    label { color: #4f647d; font-size: 13px; }
+    label { min-width: 0; overflow-wrap: anywhere; color: #4f647d; font-size: 13px; }
   }
 
-  &__field :deep(.el-select) { width: 100%; }
+  &__field :deep(.el-select) { width: 100%; min-width: 0; }
   &__field :deep(.el-select__wrapper) { min-height: 46px; border-radius: 10px; }
 
   &__payment {
     display: grid;
+    min-width: 0;
     grid-template-columns: 156px minmax(0, 1fr);
     align-items: center;
     gap: 22px;
@@ -139,6 +152,7 @@ async function copyAddress() {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
 
+    :deep(.el-input) { min-width: 0; }
     :deep(.el-input__wrapper) { min-height: 64px; border-radius: 10px; }
   }
 
@@ -156,6 +170,8 @@ async function copyAddress() {
   }
 
   &__notice {
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: 16px 20px;
     border: 1px solid #dce7ef;
     border-radius: 12px;
@@ -184,8 +200,8 @@ async function copyAddress() {
 @include mobile {
   .deposit-channels {
     padding: 16px;
-    &__selectors { grid-template-columns: 1fr; }
-    &__payment { grid-template-columns: 1fr; gap: 16px; padding: 14px; }
+    &__selectors { grid-template-columns: minmax(0, 1fr); }
+    &__payment { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px; }
     &__qr { justify-self: center; }
     &__address-row :deep(.el-input__wrapper) { min-height: 52px; }
     &__copy { height: 52px; }

@@ -143,6 +143,7 @@ function buildWithdrawalSummary() {
     `${t('withdrawal.copyName')}： ${partyName(payee)}`,
     `${t('whitelist.address')}： ${partyAddress(payee)}`,
     `${t('whitelist.bankName')}： ${text(bank.bank_name)}`,
+    `${t('whitelist.bankCountry')}： ${countryName(bank.bank_country)}`,
     `${t('whitelist.bankAccount')}： ${text(bank.bank_account)}`,
     `${t('whitelist.swift')}： ${text(bank.swift)}`,
     `${t('whitelist.remark')}： ${text(bank.remark)}`,

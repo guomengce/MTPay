@@ -62,18 +62,34 @@ test('async channels default to the first choice and all currency/network pairs 
   } finally { scope.stop(); }
 });
 
-test('deposit API exposes only the three documented GET operations', () => {
+test('deposit channel composable loads the remote notice text', async () => {
+  const expectedNotice = 'Only send supported assets to the selected address.';
+  const { useDepositChannel } = loadModule('../src/views/deposit/composables/useDepositChannel.ts', {
+    vue: require('vue'),
+    '@/api/modules/deposit': {
+      fetchDepositChannels: async () => [],
+      fetchDepositNotice: async () => ({ crypto_deposit_notice: expectedNotice }),
+    },
+  });
+  const state = useDepositChannel();
+  await state.loadNotice();
+  assert.equal(state.notice.value, expectedNotice);
+});
+
+test('deposit API uses documented GET operations and requests the deposit notice setting by key', () => {
   const calls = [];
   const api = loadModule('../src/api/modules/deposit.ts', {
     '../request': { default: { get: (...args) => calls.push(args) } },
   });
   api.fetchDepositChannels();
+  api.fetchDepositNotice();
   api.fetchDepositList({ page: 2, limit: 15 });
   api.fetchDepositDetail(1);
   assert.deepEqual(calls, [
     ['/web/getDepositChannelList'],
+    ['/web/getSystemSettings', { params: { key: 'crypto_deposit_notice' } }],
     ['/web/getDepositList', { params: { page: 2, limit: 15 } }],
     ['/web/getDepositInfo', { params: { id: 1 } }],
   ]);
-  assert.deepEqual(Object.keys(api).sort(), ['fetchDepositChannels', 'fetchDepositDetail', 'fetchDepositList']);
+  assert.deepEqual(Object.keys(api).sort(), ['fetchDepositChannels', 'fetchDepositDetail', 'fetchDepositList', 'fetchDepositNotice']);
 });

@@ -2,7 +2,7 @@
   <button class="notice" :class="[{ unread: !notificationIsRead(item), compact }, item.business_type]" type="button" @click="$emit('open', item)">
     <span class="notice__badge">{{ notificationBadge(item.business_type) }}</span>
     <span class="notice__body">
-      <span class="notice__heading"><strong>{{ item.title }}</strong><span v-if="!compact && item.business_type" class="notice__type">{{ t(`notifications.business.${item.business_type}`) }}</span><i v-if="!notificationIsRead(item)" class="notice__dot" :aria-label="t('notifications.unread')" /></span>
+      <span class="notice__heading"><strong>{{ item.title }}</strong><span v-if="!compact && item.business_type" class="notice__type">{{ item.business_name || t(`notifications.business.${item.business_type}`) }}</span><i v-if="!notificationIsRead(item)" class="notice__dot" :aria-label="t('notifications.unread')" /></span>
       <span class="notice__content">{{ item.content }}</span>
       <span v-if="!compact && item.business_no" class="notice__number">{{ item.business_no }}</span>
     </span>

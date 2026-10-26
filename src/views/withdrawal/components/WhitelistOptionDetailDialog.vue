@@ -46,36 +46,101 @@ const emit = defineEmits<{ (event: 'update:modelValue', value: boolean): void }>
 const { t, locale } = useI18n();
 
 const labels: Record<string, string> = {
-  company_name: 'whitelist.companyName', company_type: 'whitelist.companyType', registration_country: 'whitelist.registrationCountry',
-  operating_country: 'whitelist.operatingCountry', registration_date: 'whitelist.registrationDate', document_no: 'whitelist.documentNo',
-  given_name: 'whitelist.givenName', surname: 'whitelist.surname', nationality: 'whitelist.nationality',
-  residence_country: 'whitelist.residenceCountry', birth_date: 'whitelist.birthDate', document_type: 'whitelist.documentType',
-  city: 'whitelist.city', address: 'whitelist.address', bank_name: 'whitelist.bankName', bank_account: 'whitelist.bankAccount',
-  swift: 'whitelist.swift', intermediary_swift: 'whitelist.intermediarySwift', remittance_purpose: 'whitelist.remittancePurpose', remark: 'whitelist.remark',
+  company_name: 'whitelist.companyName',
+  company_type: 'whitelist.companyType',
+  registration_country: 'whitelist.registrationCountry',
+  operating_country: 'whitelist.operatingCountry',
+  registration_date: 'whitelist.registrationDate',
+  document_no: 'whitelist.documentNo',
+  given_name: 'whitelist.givenName',
+  surname: 'whitelist.surname',
+  nationality: 'whitelist.nationality',
+  residence_country: 'whitelist.residenceCountry',
+  birth_date: 'whitelist.birthDate',
+  document_type: 'whitelist.documentType',
+  city: 'whitelist.city',
+  address: 'whitelist.address',
+  bank_name: 'whitelist.bankName',
+  bank_country: 'whitelist.bankCountry',
+  bank_account: 'whitelist.bankAccount',
+  swift: 'whitelist.swift',
+  intermediary_swift: 'whitelist.intermediarySwift',
+  remittance_purpose: 'whitelist.remittancePurpose',
+  remark: 'whitelist.remark',
 };
-const countryFields = new Set(['registration_country', 'operating_country', 'nationality', 'residence_country']);
+const countryFields = new Set([
+  'registration_country',
+  'operating_country',
+  'nationality',
+  'residence_country',
+  'bank_country',
+]);
 const monoFields = new Set(['document_no', 'bank_account', 'swift', 'intermediary_swift']);
+const fieldOrder = [
+  'company_name',
+  'given_name',
+  'surname',
+  'company_type',
+  'registration_country',
+  'operating_country',
+  'nationality',
+  'residence_country',
+  'city',
+  'address',
+  'registration_date',
+  'birth_date',
+  'document_type',
+  'document_no',
+  'bank_name',
+  'bank_country',
+  'bank_account',
+  'remittance_purpose',
+  'swift',
+  'intermediary_swift',
+  'remark',
+];
 
 const cardTitle = computed(() => {
   if (!props.option) return '';
-  if (props.option.role === 1) return t(props.option.entity_type === 1 ? 'withdrawal.payerCompany' : 'withdrawal.payerPerson');
+  if (props.option.role === 1)
+    return t(props.option.entity_type === 1 ? 'withdrawal.payerCompany' : 'withdrawal.payerPerson');
   return t(props.option.entity_type === 1 ? 'withdrawal.payeeCompany' : 'withdrawal.payeePerson');
 });
 
 const fields = computed<PartyField[]>(() => {
   if (!props.option) return [];
   const businessFields = Object.entries(props.option.business_data ?? {}).map(([key, raw]) => {
-  let value = raw == null || raw === '' ? '—' : String(raw);
-  if (countryFields.has(key)) value = getCountryLabel(raw, locale.value);
-  if (key === 'company_type') value = Number(raw) === 1 ? t('whitelist.nonFinancial') : Number(raw) === 2 ? t('whitelist.financial') : value;
-  if (key === 'document_type') value = Number(raw) === 1 ? t('whitelist.identityDocument') : Number(raw) === 2 ? t('whitelist.passport') : value;
-  if (key === 'remittance_purpose') value = getRemittancePurposeLabel(raw, t);
-  const labelKey = key === 'document_no' && props.option?.role === 1 && props.option.entity_type === 1
-    ? 'whitelist.companyNo'
-    : labels[key];
+    let value = raw == null || raw === '' ? '—' : String(raw);
+    if (countryFields.has(key)) value = getCountryLabel(raw, locale.value);
+    if (key === 'company_type')
+      value =
+        Number(raw) === 1
+          ? t('whitelist.nonFinancial')
+          : Number(raw) === 2
+            ? t('whitelist.financial')
+            : value;
+    if (key === 'document_type')
+      value =
+        Number(raw) === 1
+          ? t('whitelist.identityDocument')
+          : Number(raw) === 2
+            ? t('whitelist.passport')
+            : value;
+    if (key === 'remittance_purpose') value = getRemittancePurposeLabel(raw, t);
+    const labelKey =
+      key === 'document_no' && props.option?.role === 1 && props.option.entity_type === 1
+        ? 'whitelist.companyNo'
+        : labels[key];
     return { key, label: labelKey ? t(labelKey) : key, value, mono: monoFields.has(key) };
   });
-  return businessFields;
+  return businessFields.sort((left, right) => {
+    const leftIndex = fieldOrder.indexOf(left.key);
+    const rightIndex = fieldOrder.indexOf(right.key);
+    return (
+      (leftIndex < 0 ? Number.MAX_SAFE_INTEGER : leftIndex) -
+      (rightIndex < 0 ? Number.MAX_SAFE_INTEGER : rightIndex)
+    );
+  });
 });
 </script>
 

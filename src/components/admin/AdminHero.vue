@@ -101,16 +101,16 @@ defineProps<{
     }
 
     &__icon > i {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    font-weight: 400;
-    font-style: normal;
-    font-synthesis: none;
-  }
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: 400;
+      font-style: normal;
+      font-synthesis: none;
+    }
 
-  &__icon {
+    &__icon {
       width: 44px;
       height: 44px;
       flex-basis: 44px;
@@ -132,7 +132,7 @@ defineProps<{
     flex-direction: column;
 
     &__main {
-      align-items: flex-start;
+      align-items: center;
     }
 
     &__extra {
@@ -141,16 +141,16 @@ defineProps<{
     }
 
     &__icon > i {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    font-weight: 400;
-    font-style: normal;
-    font-synthesis: none;
-  }
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: 400;
+      font-style: normal;
+      font-synthesis: none;
+    }
 
-  &__icon {
+    &__icon {
       width: 44px;
       height: 44px;
       flex-basis: 44px;

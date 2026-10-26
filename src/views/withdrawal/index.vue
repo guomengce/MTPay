@@ -41,6 +41,8 @@
         @submit="handleSubmit"
       />
       <RecordList
+        id="records"
+        ref="recordsRef"
         :list="list"
         :total="total"
         :page="page"
@@ -95,12 +97,12 @@
  * - 提交与列表通过 useWithdrawalManagement 串联；
  * - 详情与补件统一进入独立详情页处理。
  */
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, nextTick } from 'vue';
 import { getPaymentPasswordStatus, type PaymentPasswordStatus } from '@/api/modules/paymentPassword';
 import { paymentError, onPaymentSecurityChanged } from '@/utils/paymentPassword';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
-import { useRouter, onBeforeRouteLeave } from 'vue-router';
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 
 import type {
   WithdrawalListParams,
@@ -141,6 +143,9 @@ const {
   submitRiskSupplement,
   uploadSupplementFile,
 } = useWithdrawalManagement();
+const route = useRoute();
+const recordsRef = ref<InstanceType<typeof RecordList>>();
+query.status = route.query.status === '0' ? 0 : undefined;
 usePageLoading(configLoading);
 const applyFormRef = ref<InstanceType<typeof ApplyForm>>();
 const supplementDialogVisible = ref(false);
@@ -274,6 +279,8 @@ function handleQueryChange(patch: Partial<WithdrawalListParams>) {
 }
 
 onMounted(async () => {
+  await nextTick();
+  if (route.hash === '#records') recordsRef.value?.$el.scrollIntoView({ block: 'start' });
   await Promise.all([loadConfig(true), fetchList(), loadPaymentStatus()]);
 });
 const stopPaymentEvents = onPaymentSecurityChanged(() => { void loadPaymentStatus(); });

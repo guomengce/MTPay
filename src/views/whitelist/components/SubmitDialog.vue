@@ -17,7 +17,9 @@
         finish-status="success"
         align-center
       >
-        <el-step :title="t('whitelist.selectIdentity')" /><el-step :title="t('whitelist.fillApplication')" />
+        <el-step :title="t('whitelist.selectIdentity')" /><el-step
+          :title="t('whitelist.fillApplication')"
+        />
       </el-steps>
 
       <el-form
@@ -32,13 +34,22 @@
           <div class="identity-grid">
             <el-form-item :label="t('whitelist.role')" prop="role">
               <el-select v-model="formState.role" :placeholder="t('whitelist.rolePlaceholder')">
-                <el-option :value="1" :label="t('whitelist.payer')" /><el-option :value="2" :label="t('whitelist.payee')" />
+                <el-option :value="1" :label="t('whitelist.payer')" /><el-option
+                  :value="2"
+                  :label="t('whitelist.payee')"
+                />
               </el-select>
             </el-form-item>
 
             <el-form-item :label="t('whitelist.entityType')" prop="entity_type">
-              <el-select v-model="formState.entity_type" :placeholder="t('whitelist.entityPlaceholder')">
-                <el-option :value="1" :label="t('whitelist.company')" /><el-option :value="2" :label="t('whitelist.individual')" />
+              <el-select
+                v-model="formState.entity_type"
+                :placeholder="t('whitelist.entityPlaceholder')"
+              >
+                <el-option :value="1" :label="t('whitelist.company')" /><el-option
+                  :value="2"
+                  :label="t('whitelist.individual')"
+                />
               </el-select>
             </el-form-item>
           </div>
@@ -56,14 +67,31 @@
             <template v-if="formState.entity_type === 1">
               <div class="submit-form__row">
                 <el-form-item :label="t('whitelist.companyName')" prop="company_name">
-                  <el-input v-model="formState.company_name" :placeholder="t('whitelist.companyNamePlaceholder')" />
+                  <el-input
+                    v-model="formState.company_name"
+                    :placeholder="t('whitelist.companyNamePlaceholder')"
+                  />
                 </el-form-item>
-                <el-form-item v-if="formState.role === 1" :label="t('whitelist.companyType')" prop="company_type">
-                  <el-select v-model="formState.company_type" :placeholder="t('whitelist.companyTypePlaceholder')">
-                    <el-option :value="1" :label="t('whitelist.nonFinancial')" /><el-option :value="2" :label="t('whitelist.financial')" />
+                <el-form-item
+                  v-if="formState.role === 1"
+                  :label="t('whitelist.companyType')"
+                  prop="company_type"
+                >
+                  <el-select
+                    v-model="formState.company_type"
+                    :placeholder="t('whitelist.companyTypePlaceholder')"
+                  >
+                    <el-option :value="1" :label="t('whitelist.nonFinancial')" /><el-option
+                      :value="2"
+                      :label="t('whitelist.financial')"
+                    />
                   </el-select>
                 </el-form-item>
-                <el-form-item v-else :label="t('whitelist.operatingCountry')" prop="operating_country">
+                <el-form-item
+                  v-else
+                  :label="t('whitelist.operatingCountry')"
+                  prop="operating_country"
+                >
                   <CountrySelect
                     v-model="formState.operating_country"
                     :placeholder="selectPlaceholder(t('whitelist.operatingCountry'))"
@@ -72,7 +100,10 @@
               </div>
 
               <div v-if="formState.role === 1" class="submit-form__row">
-                <el-form-item :label="t('whitelist.registrationCountry')" prop="registration_country">
+                <el-form-item
+                  :label="t('whitelist.registrationCountry')"
+                  prop="registration_country"
+                >
                   <CountrySelect
                     v-model="formState.registration_country"
                     :placeholder="selectPlaceholder(t('whitelist.registrationCountry'))"
@@ -90,15 +121,24 @@
             <template v-else>
               <div class="submit-form__row">
                 <el-form-item :label="t('whitelist.givenName')" prop="given_name">
-                  <el-input v-model="formState.given_name" :placeholder="enterPlaceholder(t('whitelist.givenName'))" />
+                  <el-input
+                    v-model="formState.given_name"
+                    :placeholder="enterPlaceholder(t('whitelist.givenName'))"
+                  />
                 </el-form-item>
                 <el-form-item :label="t('whitelist.surname')" prop="surname">
-                  <el-input v-model="formState.surname" :placeholder="enterPlaceholder(t('whitelist.surname'))" />
+                  <el-input
+                    v-model="formState.surname"
+                    :placeholder="enterPlaceholder(t('whitelist.surname'))"
+                  />
                 </el-form-item>
               </div>
               <div class="submit-form__row">
                 <el-form-item :label="t('whitelist.nationality')" prop="nationality">
-                  <CountrySelect v-model="formState.nationality" :placeholder="selectPlaceholder(t('whitelist.nationality'))" />
+                  <CountrySelect
+                    v-model="formState.nationality"
+                    :placeholder="selectPlaceholder(t('whitelist.nationality'))"
+                  />
                 </el-form-item>
                 <el-form-item :label="t('whitelist.residenceCountry')" prop="residence_country">
                   <CountrySelect
@@ -111,10 +151,16 @@
 
             <div class="submit-form__row">
               <el-form-item :label="t('whitelist.city')" prop="city">
-                <el-input v-model="formState.city" :placeholder="enterPlaceholder(t('whitelist.city'))" />
+                <el-input
+                  v-model="formState.city"
+                  :placeholder="enterPlaceholder(t('whitelist.city'))"
+                />
               </el-form-item>
               <el-form-item :label="t('whitelist.address')" prop="address">
-                <el-input v-model="formState.address" :placeholder="enterPlaceholder(t('whitelist.address'))" />
+                <el-input
+                  v-model="formState.address"
+                  :placeholder="enterPlaceholder(t('whitelist.address'))"
+                />
               </el-form-item>
             </div>
 
@@ -129,7 +175,10 @@
                   />
                 </el-form-item>
                 <el-form-item :label="t('whitelist.companyNo')" prop="document_no">
-                  <el-input v-model="formState.document_no" :placeholder="enterPlaceholder(t('whitelist.companyNo'))" />
+                  <el-input
+                    v-model="formState.document_no"
+                    :placeholder="enterPlaceholder(t('whitelist.companyNo'))"
+                  />
                 </el-form-item>
               </div>
               <div v-else class="submit-form__row submit-form__row--three">
@@ -142,12 +191,21 @@
                   />
                 </el-form-item>
                 <el-form-item :label="t('whitelist.documentType')" prop="document_type">
-                  <el-select v-model="formState.document_type" :placeholder="selectPlaceholder(t('whitelist.documentType'))">
-                    <el-option :value="1" :label="t('whitelist.identityDocument')" /><el-option :value="2" :label="t('whitelist.passport')" />
+                  <el-select
+                    v-model="formState.document_type"
+                    :placeholder="selectPlaceholder(t('whitelist.documentType'))"
+                  >
+                    <el-option :value="1" :label="t('whitelist.identityDocument')" /><el-option
+                      :value="2"
+                      :label="t('whitelist.passport')"
+                    />
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="t('whitelist.documentNo')" prop="document_no">
-                  <el-input v-model="formState.document_no" :placeholder="enterPlaceholder(t('whitelist.documentNo'))" />
+                  <el-input
+                    v-model="formState.document_no"
+                    :placeholder="enterPlaceholder(t('whitelist.documentNo'))"
+                  />
                 </el-form-item>
               </div>
             </template>
@@ -163,21 +221,25 @@
 
             <div class="submit-form__row">
               <el-form-item :label="t('whitelist.bankName')" prop="bank_name">
-                <el-input v-model="formState.bank_name" :placeholder="enterPlaceholder(t('whitelist.bankName'))" />
+                <el-input
+                  v-model="formState.bank_name"
+                  :placeholder="enterPlaceholder(t('whitelist.bankName'))"
+                />
               </el-form-item>
+              <el-form-item :label="t('whitelist.bankCountry')" prop="bank_country">
+                <CountrySelect
+                  v-model="formState.bank_country"
+                  :placeholder="selectPlaceholder(t('whitelist.bankCountry'))"
+                />
+              </el-form-item>
+            </div>
+            <div class="submit-form__row">
               <el-form-item :label="t('whitelist.bankAccount')" prop="bank_account">
-                <el-input v-model="formState.bank_account" :placeholder="enterPlaceholder(t('whitelist.bankAccount'))" />
+                <el-input
+                  v-model="formState.bank_account"
+                  :placeholder="enterPlaceholder(t('whitelist.bankAccount'))"
+                />
               </el-form-item>
-            </div>
-            <div class="submit-form__row">
-              <el-form-item label="SWIFT" prop="swift">
-                <el-input v-model="formState.swift" :placeholder="enterPlaceholder('SWIFT')" />
-              </el-form-item>
-              <el-form-item :label="t('whitelist.intermediarySwift')" prop="intermediary_swift">
-                <el-input v-model="formState.intermediary_swift" :placeholder="t('whitelist.optional')" />
-              </el-form-item>
-            </div>
-            <div class="submit-form__row">
               <el-form-item :label="t('whitelist.remittancePurpose')" prop="remittance_purpose">
                 <el-select
                   v-model="formState.remittance_purpose"
@@ -196,9 +258,25 @@
                   </el-option>
                 </el-select>
               </el-form-item>
+            </div>
+            <div class="submit-form__row">
+              <el-form-item label="SWIFT" prop="swift">
+                <el-input v-model="formState.swift" :placeholder="enterPlaceholder('SWIFT')" />
+              </el-form-item>
+              <el-form-item :label="t('whitelist.intermediarySwift')" prop="intermediary_swift">
+                <el-input
+                  v-model="formState.intermediary_swift"
+                  :placeholder="t('whitelist.optional')"
+                />
+              </el-form-item>
+            </div>
+            <div class="submit-form__row submit-form__row--full">
               <el-form-item :label="t('whitelist.remark')" prop="remark">
                 <el-input
                   v-model="formState.remark"
+                  type="textarea"
+                  :rows="3"
+                  resize="vertical"
                   maxlength="64"
                   show-word-limit
                   :placeholder="t('whitelist.remarkPlaceholder')"
@@ -211,12 +289,20 @@
             <header class="form-section__header">
               <span>{{ formState.role === 2 ? '03' : '02' }}</span>
               <div>
-                <h3>{{ t('whitelist.proofFiles') }} <small>{{ t('whitelist.optional') }}</small></h3>
+                <h3>
+                  {{ t('whitelist.proofFiles') }} <small>{{ t('whitelist.optional') }}</small>
+                </h3>
               </div>
             </header>
 
             <div v-if="formState.role === 1" class="proof-files-tip">
-              <strong>{{ t(formState.entity_type === 1 ? 'whitelist.companyProofTitle' : 'whitelist.individualProofTitle') }}</strong>
+              <strong>{{
+                t(
+                  formState.entity_type === 1
+                    ? 'whitelist.companyProofTitle'
+                    : 'whitelist.individualProofTitle',
+                )
+              }}</strong>
               <ol v-if="formState.entity_type === 1">
                 <li>{{ t('whitelist.companyProofBusinessRegistration') }}</li>
                 <li>{{ t('whitelist.companyProofCertificate') }}</li>
@@ -245,15 +331,22 @@
                 @change="onFileChange"
               >
                 <el-icon class="submit-form__upload-icon"><UploadFilled /></el-icon>
-                <strong>{{ t('whitelist.uploadText') }}</strong><small>{{ t('whitelist.uploadHint') }}</small>
+                <strong>{{ t('whitelist.uploadText') }}</strong
+                ><small>{{ t('whitelist.uploadHint') }}</small>
               </el-upload>
-              <ul v-if="retainedFiles.length || fileList.length" class="retained-files el-upload-list el-upload-list--text">
+              <ul
+                v-if="retainedFiles.length || fileList.length"
+                class="retained-files el-upload-list el-upload-list--text"
+              >
                 <li
                   v-for="file in retainedFiles"
                   :key="`retained-${file.file_id}`"
                   class="retained-files__item el-upload-list__item"
                 >
-                  <span class="retained-files__name el-upload-list__item-name" :title="file.original_name">
+                  <span
+                    class="retained-files__name el-upload-list__item-name"
+                    :title="file.original_name"
+                  >
                     <el-icon><Document /></el-icon>
                     <span>{{ file.original_name }}</span>
                   </span>
@@ -293,22 +386,16 @@
 
     <template #footer>
       <footer class="submit-dialog__footer">
-          <el-button v-if="activeStep === 0 || editing" plain @click="close">{{ t('common.actions.cancel') }}</el-button><el-button v-else plain @click="activeStep = 0">{{ t('whitelist.previous') }}</el-button>
-          <el-button
-            v-if="activeStep === 0"
-            type="primary"
-            @click="goNext"
-          >
-            {{ t('whitelist.next') }}
-          </el-button>
-          <el-button
-            v-else
-            type="primary"
-            :loading="submitting || uploading"
-            @click="handleSubmit"
-          >
-            {{ submitButtonText }}
-          </el-button>
+        <el-button v-if="activeStep === 0 || editing" plain @click="close">{{
+          t('common.actions.cancel')
+        }}</el-button
+        ><el-button v-else plain @click="activeStep = 0">{{ t('whitelist.previous') }}</el-button>
+        <el-button v-if="activeStep === 0" type="primary" @click="goNext">
+          {{ t('whitelist.next') }}
+        </el-button>
+        <el-button v-else type="primary" :loading="submitting || uploading" @click="handleSubmit">
+          {{ submitButtonText }}
+        </el-button>
       </footer>
     </template>
   </AgentDialog>
@@ -327,7 +414,12 @@ import type { UploadFile, UploadFiles } from 'element-plus';
 import { vUploadLimit } from '@/directives/uploadLimit';
 import { Close, Document, DocumentAdd, EditPen, UploadFilled } from '@element-plus/icons-vue';
 
-import type { EditWhitelistPayload, SubmitWhitelistPayload, WhitelistFile, WhitelistItemDetail } from '@/api/modules/whitelist';
+import type {
+  EditWhitelistPayload,
+  SubmitWhitelistPayload,
+  WhitelistFile,
+  WhitelistItemDetail,
+} from '@/api/modules/whitelist';
 import CountrySelect from '@/components/common/CountrySelect.vue';
 import AgentDialog from '@/components/common/AgentDialog.vue';
 import { REMITTANCE_PURPOSE_OPTIONS } from '@/constants/remittancePurposes';
@@ -350,7 +442,10 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (event: 'update:modelValue', value: boolean): void;
-  (event: 'submit', payload: { business: SubmitWhitelistPayload | Omit<EditWhitelistPayload, 'id'> }): void;
+  (
+    event: 'submit',
+    payload: { business: SubmitWhitelistPayload | Omit<EditWhitelistPayload, 'id'> },
+  ): void;
   (event: 'success', detail: WhitelistItemDetail): void;
 }>();
 
@@ -377,7 +472,9 @@ const { t, locale } = useI18n();
 const editing = computed(() => props.mode === 'edit');
 const dialogTitle = computed(() => t(editing.value ? 'whitelist.editTitle' : 'whitelist.add'));
 const dialogIcon = computed(() => (editing.value ? EditPen : DocumentAdd));
-const submitButtonText = computed(() => t(editing.value ? 'whitelist.saveChanges' : 'whitelist.submitApplication'));
+const submitButtonText = computed(() =>
+  t(editing.value ? 'whitelist.saveChanges' : 'whitelist.submitApplication'),
+);
 
 function normalizePlaceholderField(field: string) {
   if (locale.value !== 'en-US' || field === 'SWIFT') return field;
@@ -479,9 +576,17 @@ defineExpose({ close });
       font-weight: 650;
     }
 
-    :deep(.el-step__title.is-process) { color: #087f79; }
-    :deep(.el-step__head.is-process) { color: #0aa49a; border-color: #0aa49a; }
-    :deep(.el-step__head.is-success) { color: #0aa49a; border-color: #0aa49a; }
+    :deep(.el-step__title.is-process) {
+      color: #087f79;
+    }
+    :deep(.el-step__head.is-process) {
+      color: #0aa49a;
+      border-color: #0aa49a;
+    }
+    :deep(.el-step__head.is-success) {
+      color: #0aa49a;
+      border-color: #0aa49a;
+    }
   }
 
   &__footer {
@@ -492,7 +597,6 @@ defineExpose({ close });
     padding: 16px 24px;
     border-top: 1px solid #e2e9f0;
     background: #fff;
-
   }
 }
 
@@ -507,6 +611,10 @@ defineExpose({ close });
 
     &--three {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &--full {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -606,7 +714,6 @@ defineExpose({ close });
       font-size: 12px;
       font-weight: 500;
     }
-
   }
 
   &--identity {
@@ -746,7 +853,6 @@ defineExpose({ close });
       align-items: stretch;
       flex-direction: column;
       padding: 14px 16px;
-
     }
   }
 
@@ -771,23 +877,5 @@ defineExpose({ close });
       grid-template-columns: 1fr;
     }
   }
-
 }
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -34,7 +34,7 @@ test('four API methods and business links use only the documented paths and loca
   assert.equal(notificationRoute({ business_type: 'https://example.com', business_id: 4 }), null);
   assert.equal(notificationRoute({ business_type: 'deposit' }), null);
   assert.deepEqual(notificationRoute({ business_type: 'deposit', business_id: 4, detail_type: 'exchange', detail_id: 17 }), { name: 'ExchangeDetail', params: { id: '17' } });
-  assert.deepEqual(notificationRoute({ business_type: 'whitelist', business_id: 14, detail_type: 'whitelist', detail_id: 14 }), { name: 'WhitelistDetail', params: { id: '14' } });
+  assert.deepEqual(notificationRoute({ business_type: 'whitelist', business_id: 14, detail_type: 'whitelist', detail_id: 14 }), { name: 'Whitelist', query: { id: '14' } });
   assert.equal(notificationRoute({ business_type: 'deposit', business_id: 4, detail_type: null, detail_id: null }), null);
   assert.equal(notificationIsRead({ is_read: true, read_at: null }), true);
   assert.equal(notificationIsRead({ is_read: false, read_at: '2026-08-28 10:29:44' }), false);
@@ -59,7 +59,7 @@ test('message center and popover navigate without waiting for marking read', asy
     await component.open({ detail_type: 'whitelist', detail_id: 14 });
     assert.deepEqual(destinations, [
       { name: 'ExchangeDetail', params: { id: '17' } },
-      { name: 'WhitelistDetail', params: { id: '14' } },
+      { name: 'Whitelist', query: { id: '14' } },
     ]);
   }
 });

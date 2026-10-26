@@ -9,13 +9,10 @@
     :close-on-click-modal="false"
     @close="close"
   >
-    <div v-if="supplementRequirement" class="supplement-dialog__requirement">
-      <i class="ri-error-warning-line" />
-      <div>
-        <strong>{{ t('whitelist.platformRequirement') }}</strong>
-        <p>{{ supplementRequirement }}</p>
-      </div>
-    </div>
+    <section v-if="supplementRequirement" class="supplement-dialog__requirement">
+      <strong>{{ t('whitelist.platformRequirement') }}</strong>
+      <p>{{ supplementRequirement }}</p>
+    </section>
 
     <el-form label-position="top">
       <el-form-item :label="t('whitelist.supplementFiles')" required>
@@ -32,7 +29,9 @@
           @change="handleFileChange"
         >
           <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
-          <div class="el-upload__text">{{ t('whitelist.dropFiles') }}<em>{{ t('whitelist.clickSelect') }}</em></div>
+          <div class="el-upload__text">
+            {{ t('whitelist.dropFiles') }}<em>{{ t('whitelist.clickSelect') }}</em>
+          </div>
           <template #tip>
             <div class="el-upload__tip">
               {{ t('whitelist.fileLimit') }}
@@ -108,15 +107,33 @@ function close() {
 function handleExceed() {
   ElMessage.warning(t('whitelist.maxFiles'));
 }
-async function handleFileChange(file:UploadFile,files:UploadFiles){fileList.value=files;if(!file.raw||file.status==='success')return;if(file.raw.size>10*1024*1024){ElMessage.warning(t('whitelist.fileTooLarge'));fileList.value=fileList.value.filter(item=>item.uid!==file.uid);return}try{file.status='uploading';file.response=await props.uploadFile(file.raw);file.status='success'}catch{file.status='fail';fileList.value=fileList.value.filter(item=>item.uid!==file.uid)}}
+async function handleFileChange(file: UploadFile, files: UploadFiles) {
+  fileList.value = files;
+  if (!file.raw || file.status === 'success') return;
+  if (file.raw.size > 10 * 1024 * 1024) {
+    ElMessage.warning(t('whitelist.fileTooLarge'));
+    fileList.value = fileList.value.filter((item) => item.uid !== file.uid);
+    return;
+  }
+  try {
+    file.status = 'uploading';
+    file.response = await props.uploadFile(file.raw);
+    file.status = 'success';
+  } catch {
+    file.status = 'fail';
+    fileList.value = fileList.value.filter((item) => item.uid !== file.uid);
+  }
+}
 
 function submit() {
-  const fileIds=fileList.value.map(item=>(item.response as WhitelistFile|undefined)?.file_id).filter((id):id is number=>typeof id==='number');
+  const fileIds = fileList.value
+    .map((item) => (item.response as WhitelistFile | undefined)?.file_id)
+    .filter((id): id is number => typeof id === 'number');
   if (!fileIds.length) {
     ElMessage.warning(t('whitelist.selectFile'));
     return;
   }
-  emit('submit', { file_ids:fileIds, message: message.value.trim() || undefined });
+  emit('submit', { file_ids: fileIds, message: message.value.trim() || undefined });
 }
 
 watch(
@@ -130,25 +147,23 @@ watch(
 <style scoped lang="scss">
 .supplement-dialog {
   &__requirement {
-    display: flex;
-    gap: 10px;
     margin-bottom: 18px;
-    padding: 13px 15px;
-    border: 1px solid #f1d7a2;
-    border-radius: 11px;
+    padding: 14px 16px;
+    border-radius: 9px;
     color: #8b5b0c;
-    background: #fff8e8;
+    background: #fff7e8;
 
-    > i {
-      margin-top: 2px;
-    }
     strong {
+      display: block;
       font-size: 13px;
+      font-weight: 700;
     }
     p {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
+      color: #263b55;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
+      white-space: pre-wrap;
     }
   }
 

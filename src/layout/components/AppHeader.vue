@@ -32,8 +32,15 @@
     <div class="app-header__right">
       <LanguageSwitcher />
       <NotificationPopover>
-        <button class="app-header__bell" type="button" :aria-label="hasUnread ? t('common.messages.unread') : t('common.messages.notifications')">
-          <el-icon><Bell /></el-icon><span v-if="hasUnread" class="app-header__bell-count">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        <button
+          class="app-header__bell"
+          type="button"
+          :aria-label="hasUnread ? t('common.messages.unread') : t('common.messages.notifications')"
+        >
+          <el-icon><Bell /></el-icon
+          ><span v-if="hasUnread" class="app-header__bell-count">{{
+            unreadCount > 99 ? '99+' : unreadCount
+          }}</span>
         </button>
       </NotificationPopover>
 
@@ -43,6 +50,9 @@
         <button class="app-header__user-btn" type="button">
           <span class="app-header__avatar">{{ userInitial }}</span>
           <span class="app-header__user-name">{{ userName }}</span>
+          <span v-if="kycBadge" class="app-header__kyc" :class="`is-${kycBadge.type}`">{{
+            kycBadge.label
+          }}</span>
           <el-icon class="app-header__user-caret"><ArrowDown /></el-icon>
         </button>
         <template #dropdown>
@@ -74,7 +84,7 @@ import {
   SwitchButton,
   User,
 } from '@element-plus/icons-vue';
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
@@ -84,6 +94,8 @@ import { useLogout } from '@/composables/useLogout';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import NotificationPopover from './NotificationPopover.vue';
 import { useNotifications } from '@/views/notifications/composables/useNotifications';
+import { fetchKycStatus, onKycStatusChange } from '@/api/modules/verify';
+import { useVerifyText } from '@/views/verify/useVerifyText';
 
 const route = useRoute();
 const router = useRouter();
@@ -91,6 +103,33 @@ const appStore = useAppStore();
 const authStore = useAuthStore();
 const { submitLogout } = useLogout();
 const { t } = useI18n();
+const { vt } = useVerifyText();
+const kycStatus = ref<number | null>(null);
+const kycBadge = computed(() => {
+  if (kycStatus.value === null) return null;
+  if (kycStatus.value === 1) return { label: vt('待审核'), type: 'warning' as const };
+  if (kycStatus.value === 2) return { label: vt('已认证'), type: 'success' as const };
+  if (kycStatus.value === 3) return { label: vt('认证失败'), type: 'danger' as const };
+  return { label: vt('未认证'), type: 'unverified' as const };
+});
+let kycRequestVersion = 0;
+const stopKycStatusSync = onKycStatusChange((info) => {
+  ++kycRequestVersion;
+  kycStatus.value = info.status;
+});
+async function loadKycStatus() {
+  const version = ++kycRequestVersion;
+  try {
+    const info = await fetchKycStatus();
+    if (version === kycRequestVersion) kycStatus.value = Number(info?.status ?? 0);
+  } catch {
+    if (version === kycRequestVersion) kycStatus.value = null;
+  }
+}
+watch(
+  () => route.path,
+  () => void loadKycStatus(),
+);
 
 interface CrumbItem {
   title: string;
@@ -106,7 +145,7 @@ const breadcrumbs = computed<CrumbItem[]>(() => {
     }
     items.push({
       title: String(title),
-      path: matched.path || matched.redirect as string || '/',
+      path: matched.path || (matched.redirect as string) || '/',
     });
   }
   if (items.length === 0) {
@@ -123,14 +162,26 @@ const userInitial = computed(() => {
 
 const { unreadCount, loadUnreadCount } = useNotifications();
 const hasUnread = computed(() => unreadCount.value > 0);
-let notificationTimer: ReturnType<typeof setInterval> | undefined;
+let unreadPoll: ReturnType<typeof setInterval> | undefined;
+let unreadRequestPending = false;
+async function pollUnreadCount() {
+  if (unreadRequestPending) return;
+  unreadRequestPending = true;
+  try {
+    await loadUnreadCount();
+  } finally {
+    unreadRequestPending = false;
+  }
+}
 
 onMounted(() => {
-  void loadUnreadCount();
-  notificationTimer = setInterval(() => void loadUnreadCount(), 5_000);
+  void loadKycStatus();
+  void pollUnreadCount();
+  unreadPoll = setInterval(() => void pollUnreadCount(), 30000);
 });
 onBeforeUnmount(() => {
-  if (notificationTimer) clearInterval(notificationTimer);
+  stopKycStatusSync();
+  if (unreadPoll) clearInterval(unreadPoll);
 });
 
 function handleAgentEntry() {
@@ -154,6 +205,36 @@ async function handleUserCommand(command: string) {
 </script>
 
 <style scoped lang="scss">
+.app-header__kyc.is-unverified {
+  color: #f06d2f;
+}
+.app-header__kyc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::before {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+
+  &.is-success {
+    color: var(--el-color-success);
+  }
+  &.is-warning {
+    color: var(--el-color-warning);
+  }
+  &.is-danger {
+    color: var(--el-color-danger);
+  }
+}
 .app-header {
   position: relative;
   z-index: 10;
@@ -417,7 +498,6 @@ async function handleUserCommand(command: string) {
   .app-header__status-label {
     display: none;
   }
-
 }
 
 @include mobile {

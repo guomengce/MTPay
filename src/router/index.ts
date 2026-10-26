@@ -4,6 +4,12 @@ import Layout from '@/layout/index.vue';
 import { featureRoutes } from './modules';
 
 export const routes: RouteRecordRaw[] = [
+  {
+    path: '/legal/:document(user_agreement|privacy_policy)',
+    name: 'LegalDocument',
+    component: () => import('@/views/legal/index.vue'),
+    meta: { title: 'verify.title', requiresAuth: true, hidden: true },
+  },
   { path: '/reset-payment-password', name: 'ResetPaymentPassword', component: () => import('@/views/auth/reset-payment-password/index.vue'), meta: { title: 'paymentPassword.reset', requiresAuth: false, hidden: true } },
   {
     path: '/login',

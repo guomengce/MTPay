@@ -6,6 +6,9 @@
     >
     </AdminHero>
 
+    <!-- 临时认证入口：移除本行组件及对应 import 即可，不影响首页其他功能。 -->
+    <VerifyEntry />
+
     <div v-if="loading" class="dashboard-page__skeleton" :aria-label="t('dashboard.loading')">
       <div class="dashboard-page__skeleton-metrics">
         <el-skeleton-item v-for="index in 4" :key="index" variant="rect" />
@@ -29,11 +32,26 @@
           <el-icon class="dashboard-page__todo-icon"><BellFilled /></el-icon>
           <strong>{{ t('dashboard.pendingItems') }}</strong>
         </div>
-        <div class="dashboard-page__todo-count">
-          <span>{{ pendingCount }}</span>
-          <em>{{ t('dashboard.pending') }}</em>
+        <div class="dashboard-page__todo-body">
+          <div class="dashboard-page__todo-count">
+            <span>{{ pendingCount }}</span>
+            <em>{{ t('dashboard.pending') }}</em>
+          </div>
+          <div class="dashboard-page__todo-scope">
+            <button
+              v-for="item in pendingCategories"
+              :key="item.key"
+              type="button"
+              class="dashboard-page__todo-link"
+              :disabled="item.count === 0"
+              @click="openPendingCategory(item.route)"
+            >
+              <span>{{ item.label }}</span>
+              <i class="ri-arrow-right-s-line" aria-hidden="true" />
+            </button>
+            <span v-if="!pendingCategories.length">—</span>
+          </div>
         </div>
-        <p>{{ pendingScope }}</p>
       </div>
     </div>
 
@@ -64,13 +82,14 @@ import { ArrowDown, BellFilled, Switch, Upload, UserFilled } from '@element-plus
 import BalanceCard from './components/BalanceCard.vue';
 import QuickActionCard from './components/QuickActionCard.vue';
 import RecentTransactions from './components/RecentTransactions.vue';
+import VerifyEntry from '../verify/components/VerifyEntry.vue';
 import { useDashboard } from './composables/useDashboard';
 
 const {
   loading,
   balances,
   pendingCount,
-  pendingScope,
+  pendingCategories,
   recentTransactions,
   loadOverview,
 } = useDashboard();
@@ -78,6 +97,10 @@ usePageLoading(loading);
 const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
+
+function openPendingCategory(name: string) {
+  void router.push({ name, query: { status: '0' }, hash: name === 'Whitelist' ? '' : '#records' });
+}
 
 const quickActions = computed(() => [
   ...(authStore.cryptoEnabled
@@ -232,13 +255,13 @@ onMounted(loadOverview);
   }
 
   &__balance--wide {
-    grid-column: span 3;
+    grid-column: 1 / -2;
   }
 
   &__todo {
     grid-column: 4;
     min-width: 0;
-    padding: 22px 24px 18px;
+    padding: 22px 24px;
     background: #ffffff;
     border: 1px solid #dfe7ef;
     border-radius: 16px;
@@ -253,6 +276,71 @@ onMounted(loadOverview);
     font-weight: 800;
   }
 
+  &__todo-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  &__todo-scope {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-self: end;
+    gap: 6px;
+    color: #66758b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__todo-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 28px;
+    padding: 3px 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #397f7b;
+    font: inherit;
+    text-align: right;
+    line-height: 1.5;
+    cursor: pointer;
+    text-decoration: none;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+
+    i {
+      flex-shrink: 0;
+      font-size: 16px;
+      opacity: 0.7;
+    }
+
+    &:hover:not(:disabled), &:focus-visible {
+      color: #236560;
+      span { text-decoration: underline; }
+    }
+
+    &:focus-visible {
+      outline: 2px solid #397f7b;
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      color: #66758b;
+      text-decoration: none;
+      cursor: default;
+      pointer-events: none;
+      i { visibility: hidden; }
+    }
+  }
+
   &__todo-icon {
     color: #ff852f;
     font-size: 18px;
@@ -260,30 +348,27 @@ onMounted(loadOverview);
 
   &__todo-count {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin: 18px 0 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
 
     span {
       color: #f06d2f;
-      font-size: 34px;
+      font-size: 44px;
       font-weight: 800;
       line-height: 1;
+      letter-spacing: -1.5px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
 
     em {
-      color: #f06d2f;
+      color: #a87759;
       font-style: normal;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 500;
     }
-  }
-
-  &__todo p {
-    margin: 0;
-    color: #66758b;
-    font-size: 13px;
-    font-weight: 600;
   }
 
   &__actions {
@@ -327,6 +412,16 @@ onMounted(loadOverview);
   }
 
   @include mobile {
+    &__todo,
+    &__balance--wide {
+      grid-column: auto;
+    }
+
+    &__balances,
+    &__actions {
+      gap: 12px;
+    }
+
     &__balances,
     &__actions,
     &__skeleton-metrics,

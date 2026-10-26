@@ -15,6 +15,8 @@
         @submit="handleSubmit"
       />
       <RecordList
+        id="records"
+        ref="recordsRef"
         :list="list"
         :total="total"
         :page="page"
@@ -41,9 +43,9 @@
  * - 提交成功后弹出成功提示并刷新列表；
  * - 配置与列表并发加载。
  */
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, nextTick } from 'vue';
 import { ElMessage } from 'element-plus';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import type { ExchangeListParams } from '@/api/modules/exchange';
@@ -70,6 +72,9 @@ const {
 } = useExchangeManagement();
 const convertFormRef = ref<InstanceType<typeof ConvertForm>>();
 const router = useRouter();
+const route = useRoute();
+const recordsRef = ref<InstanceType<typeof RecordList>>();
+query.status = route.query.status === '0' ? 0 : undefined;
 const { t } = useI18n();
 
 async function handleSubmit(payload: { source_currency_code: string; amount: string }) {
@@ -102,6 +107,8 @@ function openDetail(id: number) {
 }
 
 onMounted(async () => {
+  await nextTick();
+  if (route.hash === '#records') recordsRef.value?.$el.scrollIntoView({ block: 'start' });
   await Promise.all([loadConfig(true), fetchList()]);
 });
 </script>

@@ -18,6 +18,7 @@ const labels: Record<string, string> = {
   document_type: 'documentType',
   document_no: 'documentNo',
   bank_name: 'bankName',
+  bank_country: 'bankCountry',
   bank_account: 'bankAccount',
   swift: 'swift',
   intermediary_swift: 'intermediarySwift',
@@ -48,9 +49,13 @@ export function formatPartyFields(
         value = t(`whitelist.${Number(raw) === 2 ? 'passport' : 'identityDocument'}`);
       if (key === 'remittance_purpose' && value !== '—') value = getRemittancePurposeLabel(raw, t);
       if (
-        ['registration_country', 'operating_country', 'nationality', 'residence_country'].includes(
-          key,
-        ) &&
+        [
+          'registration_country',
+          'operating_country',
+          'nationality',
+          'residence_country',
+          'bank_country',
+        ].includes(key) &&
         value !== '—'
       ) {
         value = getCountryLabel(raw, locale);

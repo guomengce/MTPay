@@ -3,6 +3,7 @@
     <DetailOrderHero
       :eyebrow="t('exchange.orderEyebrow')"
       :order-no="detail.order_no"
+      :show-status="false"
       :status="statusLabel"
       :status-type="statusType"
       :status-effect="detail.status === 0 ? 'pending' : undefined"
@@ -39,7 +40,8 @@
         </div>
       </template>
     </DetailOrderHero>
-    <div class="exchange-detail-content__workspace">
+    <!-- 兑换审核暂时隐藏，保留以便恢复。
+<div class="exchange-detail-content__workspace">
       <div class="exchange-detail-content__main">
         <DetailCard
           :title="t('exchange.reviewResult')"
@@ -52,6 +54,7 @@
         >
       </div>
     </div>
+-->
   </div>
 </template>
 <script setup lang="ts">

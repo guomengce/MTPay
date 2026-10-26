@@ -39,6 +39,10 @@ export interface DepositChannelItem {
   receiving_address: DepositReceivingAddress;
 }
 
+export interface DepositSystemSettings {
+  crypto_deposit_notice?: string | null;
+}
+
 /** 入金列表/详情公共字段。 */
 export interface DepositOrder {
   id: number;
@@ -94,6 +98,13 @@ export interface DepositListParams {
  */
 export function fetchDepositChannels() {
   return request.get<unknown, DepositChannelItem[]>('/web/getDepositChannelList');
+}
+
+/** 获取数字货币入金温馨提示。 */
+export function fetchDepositNotice() {
+  return request.get<unknown, DepositSystemSettings>('/web/getSystemSettings', {
+    params: { key: 'crypto_deposit_notice' },
+  });
 }
 
 /**

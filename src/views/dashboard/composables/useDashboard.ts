@@ -118,28 +118,21 @@ export function useDashboard() {
     })),
   );
 
-  const pendingBusinessKeys = ['deposit', 'exchange', 'whitelist', 'withdrawal'] as const;
+  const pendingBusinessKeys = [/* 'exchange', // 兑换审核暂时隐藏，保留以便恢复。 */ 'whitelist', 'withdrawal'] as const;
+  const pendingCategories = computed(() =>
+    pendingBusinessKeys
+      .filter((key) => Object.prototype.hasOwnProperty.call(overview.value?.pending_counts ?? {}, key))
+      .map((key, index) => ({
+        key,
+        label: locale.value.startsWith('en') && index > 0 ? t(`dashboard.${key}`).toLowerCase() : t(`dashboard.${key}`),
+        count: overview.value?.pending_counts[key] ?? 0,
+        route: { exchange: 'Exchange', whitelist: 'Whitelist', withdrawal: 'Withdrawal' }[key],
+      })),
+  );
   const pendingCount = computed(() => {
     const counts = overview.value?.pending_counts;
     if (!counts) return 0;
-    return counts.total ?? pendingBusinessKeys.reduce((sum, key) => sum + (counts[key] ?? 0), 0);
-  });
-  const pendingScope = computed(() => {
-    const counts = overview.value?.pending_counts;
-    if (!counts) return '—';
-    const labels = pendingBusinessKeys
-      .filter((key) => Object.prototype.hasOwnProperty.call(counts, key))
-      .map((key, index) => {
-        const label = t(`dashboard.${key}`);
-        return locale.value.startsWith('en') && index > 0 ? label.toLowerCase() : label;
-      });
-    if (!labels.length) return '—';
-    if (labels.length === 1) return labels[0];
-    const conjunction = t('textFormat.conjunction');
-    if (labels.length === 2) return labels.join(conjunction);
-    return locale.value.startsWith('en')
-      ? `${labels.slice(0, -1).join(t('textFormat.separator'))}${conjunction}${labels[labels.length - 1]}`
-      : `${labels.slice(0, -1).join(t('textFormat.separator'))}${conjunction}${labels.at(-1)}`;
+    return pendingBusinessKeys.reduce((sum, key) => sum + (counts[key] ?? 0), 0);
   });
   const feeAmount = computed(() => formatMoney(formatFixedFee(overview.value?.capabilities?.withdrawal_fee_amount)));
   const companyName = computed(() => overview.value?.user?.company_name ?? '');
@@ -166,7 +159,7 @@ export function useDashboard() {
     overview,
     balances,
     pendingCount,
-    pendingScope,
+    pendingCategories,
     feeAmount,
     companyName,
     recentTransactions,

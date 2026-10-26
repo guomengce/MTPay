@@ -1,15 +1,13 @@
 <template>
   <main class="deposit-page">
-    <AdminHero
-      :title="t('deposit.title')"
-      icon="ri-wallet-3-line"
-    />
+    <AdminHero :title="t('deposit.title')" icon="ri-wallet-3-line" />
 
     <section class="deposit-page__grid">
       <DepositChannels
         v-loading="channelLoading"
         :channels="channels"
         :channels-loading="channelLoading"
+        :notice="depositNotice"
       />
       <RecordList
         :list="list"
@@ -26,7 +24,6 @@
         @detail="onDetail"
       />
     </section>
-
   </main>
 </template>
 
@@ -36,7 +33,7 @@
  * - 展示自动入金通道及记录，仅使用查询接口；
  * - 详情通过独立路由加载。
  */
-import { onMounted } from 'vue';
+import { onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
@@ -46,10 +43,18 @@ import DepositChannels from './components/DepositChannels.vue';
 import RecordList from './components/RecordList.vue';
 import { useDepositChannel } from './composables/useDepositChannel';
 import { useDepositList } from './composables/useDepositList';
+import { useLocaleStore } from '@/stores/modules/locale';
 
 const router = useRouter();
+const localeStore = useLocaleStore();
 const { t } = useI18n();
-const { channels, loading: channelLoading, loadChannels } = useDepositChannel();
+const {
+  channels,
+  loading: channelLoading,
+  loadChannels,
+  notice: depositNotice,
+  loadNotice,
+} = useDepositChannel();
 const {
   loading: listLoading,
   list,
@@ -81,8 +86,13 @@ function onDetail(id: number) {
 }
 
 onMounted(async () => {
-  await Promise.all([loadChannels(), fetchList()]);
+  await Promise.all([loadChannels(), loadNotice(), fetchList()]);
 });
+
+watch(
+  () => localeStore.locale,
+  () => void loadNotice(),
+);
 </script>
 
 <style scoped lang="scss">

@@ -12,6 +12,8 @@ import type { DepositChannelItem } from '@/api/modules/deposit';
 export function useDepositChannel() {
   const loading = ref(false);
   const channels = ref<DepositChannelItem[]>([]);
+  const notice = ref('');
+  let noticeRequestVersion = 0;
 
   /** 重新拉取当前代理的全部入金通道，覆盖本地缓存。 */
   async function loadChannels() {
@@ -23,9 +25,23 @@ export function useDepositChannel() {
     }
   }
 
+  async function loadNotice() {
+    const requestVersion = ++noticeRequestVersion;
+    try {
+      const settings = await depositApi.fetchDepositNotice();
+      if (requestVersion === noticeRequestVersion) {
+        notice.value = settings.crypto_deposit_notice ?? '';
+      }
+    } catch {
+      if (requestVersion === noticeRequestVersion) notice.value = '';
+    }
+  }
+
   return {
     loading,
     channels,
+    notice,
     loadChannels,
+    loadNotice,
   };
 }

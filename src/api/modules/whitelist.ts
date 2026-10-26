@@ -86,8 +86,6 @@ export interface WhitelistItemDetail extends WhitelistItem {
 
 /** 白名单列表查询参数。 */
 export interface WhitelistListParams {
-  page?: number;
-  limit?: number;
   /** 0 待审核 / 1 待补交文件 / 2 通过 / 3 驳回 / 4 停用。 */
   status?: WhitelistStatus;
   /** 1 付款人 / 2 收款人。 */
@@ -119,6 +117,7 @@ export interface SubmitWhitelistPayload {
   document_type?: 1 | 2;
   // 收款人公司/个人
   bank_name?: string;
+  bank_country?: string;
   bank_account?: string;
   swift?: string;
   intermediary_swift?: string;
@@ -142,24 +141,6 @@ export interface SupplementWhitelistPayload {
 export interface EditWhitelistStatusPayload {
   id: number;
   status: 2 | 4;
-}
-
-/* ---------- 分页类型 ---------- */
-
-/** Laravel 分页响应结构。 */
-export interface WhitelistPageResult {
-  current_page: number;
-  data: WhitelistItem[];
-  first_page_url?: string;
-  from?: number | null;
-  last_page: number;
-  last_page_url?: string;
-  next_page_url?: string | null;
-  path?: string;
-  per_page: number;
-  prev_page_url?: string | null;
-  to?: number | null;
-  total: number;
 }
 
 /* ---------- 接口 ---------- */
@@ -199,11 +180,9 @@ export function editWhitelistStatus(payload: EditWhitelistStatusPayload) {
   return request.post<unknown, WhitelistItemDetail>('/web/editWhitelistStatus', payload);
 }
 
-/**
- * 当前代理的白名单分页列表。
- */
+/** 当前代理的完整白名单列表。 */
 export function fetchWhitelistList(params: WhitelistListParams = {}) {
-  return request.get<unknown, WhitelistPageResult>('/web/getWhitelistList', { params });
+  return request.get<unknown, WhitelistItem[]>('/web/getWhitelistList', { params });
 }
 
 /** 查询当前代理的一笔白名单详情。 */
@@ -236,4 +215,3 @@ export function downloadWhitelistFile(fileId: number) {
     timeout: 120_000,
   });
 }
-

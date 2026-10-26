@@ -2,6 +2,12 @@ import type { RouteRecordRaw } from 'vue-router';
 
 export const featureRoutes: RouteRecordRaw[] = [
   {
+    path: '/verify',
+    name: 'Verify',
+    component: () => import('@/views/verify/index.vue'),
+    meta: { title: 'verify.title', icon: '', requiresAuth: true, hidden: true },
+  },
+  {
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('@/views/dashboard/index.vue'),
@@ -81,17 +87,6 @@ export const featureRoutes: RouteRecordRaw[] = [
       icon: 'List',
       requiresAuth: true,
       hidden: false,
-    },
-  },
-  {
-    path: '/whitelist/detail/:id',
-    name: 'WhitelistDetail',
-    component: () => import('@/views/whitelist/detail/index.vue'),
-    meta: {
-      title: 'menu.whitelistDetail',
-      icon: '',
-      requiresAuth: true,
-      hidden: true,
     },
   },
   {

@@ -5,7 +5,7 @@
         <small>{{ eyebrow }}</small>
         <h1>{{ orderNo }}</h1>
       </div>
-      <StatusBadge :label="status" :type="statusType" :effect="statusEffect" />
+      <StatusBadge v-if="showStatus !== false" :label="status" :type="statusType" :effect="statusEffect" />
     </header>
 
     <div class="detail-order-hero__business">
@@ -23,6 +23,7 @@ import StatusBadge from '@/components/admin/StatusBadge.vue';
 import type { StatusBadgeEffect, StatusBadgeType } from '@/components/admin/StatusBadge.vue';
 
 defineProps<{
+  showStatus?: boolean;
   eyebrow: string;
   orderNo: string;
   status: string;

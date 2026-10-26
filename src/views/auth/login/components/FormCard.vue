@@ -18,7 +18,6 @@
           </template>
         </el-input>
       </el-form-item>
-
       <el-form-item :label="t('auth.password')">
         <el-input
           v-model="form.password"
@@ -39,7 +38,6 @@
           </template>
         </el-input>
       </el-form-item>
-
       <el-button
         type="primary"
         native-type="submit"
@@ -54,10 +52,6 @@
       <a class="form-card__link" href="javascript:void(0)" @click.prevent="emit('forgot-password')"
         >{{ t('auth.forgotPassword') }}</a
       >
-      <!-- <span class="form-card__divider" />
-      <a class="form-card__link" href="javascript:void(0)" @click.prevent="emit('contact')"
-        >{{ t('auth.contact') }}</a
-      > -->
     </div>
 
   </div>

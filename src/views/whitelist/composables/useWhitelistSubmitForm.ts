@@ -11,9 +11,20 @@
 import { computed, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
-import type { FormInstance, FormRules, UploadFile, UploadFiles, UploadUserFile } from 'element-plus';
+import type {
+  FormInstance,
+  FormRules,
+  UploadFile,
+  UploadFiles,
+  UploadUserFile,
+} from 'element-plus';
 
-import type { EditWhitelistPayload, SubmitWhitelistPayload, WhitelistFile, WhitelistItemDetail } from '@/api/modules/whitelist';
+import type {
+  EditWhitelistPayload,
+  SubmitWhitelistPayload,
+  WhitelistFile,
+  WhitelistItemDetail,
+} from '@/api/modules/whitelist';
 
 export interface WhitelistSubmitData {
   business: SubmitWhitelistPayload | Omit<EditWhitelistPayload, 'id'>;
@@ -37,6 +48,7 @@ interface WhitelistSubmitFormState {
   city: string;
   address: string;
   bank_name: string;
+  bank_country: string;
   bank_account: string;
   swift: string;
   intermediary_swift: string;
@@ -68,6 +80,7 @@ function createInitialState(): WhitelistSubmitFormState {
     city: '',
     address: '',
     bank_name: '',
+    bank_country: '',
     bank_account: '',
     swift: '',
     intermediary_swift: '',
@@ -91,7 +104,9 @@ export function useWhitelistSubmitForm() {
 
   const formSectionTitle = computed(() => {
     const roleName = t(formState.role === 1 ? 'whitelist.payer' : 'whitelist.payee');
-    const entityName = t(formState.entity_type === 1 ? 'whitelist.company' : 'whitelist.individual');
+    const entityName = t(
+      formState.entity_type === 1 ? 'whitelist.company' : 'whitelist.individual',
+    );
     return `${roleName} · ${entityName}`;
   });
 
@@ -104,42 +119,101 @@ export function useWhitelistSubmitForm() {
     const role = formState.role;
     const entityType = formState.entity_type;
     const result: FormRules = {
-      role: [{ required: true, message: t('common.messages.selectField', { field: t('whitelist.role') }), trigger: 'change' }],
-      entity_type: [{ required: true, message: t('common.messages.selectField', { field: t('whitelist.entityType') }), trigger: 'change' }],
+      role: [
+        {
+          required: true,
+          message: t('common.messages.selectField', { field: t('whitelist.role') }),
+          trigger: 'change',
+        },
+      ],
+      entity_type: [
+        {
+          required: true,
+          message: t('common.messages.selectField', { field: t('whitelist.entityType') }),
+          trigger: 'change',
+        },
+      ],
     };
 
     // 付款人 · 公司
     if (role === 1 && entityType === 1) {
       Object.assign(result, {
-        company_name: [inputRule('whitelist.companyName')], company_type: [selectRule('whitelist.companyType')], registration_country: [selectRule('whitelist.registrationCountry')], operating_country: [selectRule('whitelist.operatingCountry')], registration_date: [selectRule('whitelist.registrationDate')], document_no: [inputRule('whitelist.companyNo')], city: [inputRule('whitelist.city')], address: [inputRule('whitelist.address')],
+        company_name: [inputRule('whitelist.companyName')],
+        company_type: [selectRule('whitelist.companyType')],
+        registration_country: [selectRule('whitelist.registrationCountry')],
+        operating_country: [selectRule('whitelist.operatingCountry')],
+        registration_date: [selectRule('whitelist.registrationDate')],
+        document_no: [inputRule('whitelist.companyNo')],
+        city: [inputRule('whitelist.city')],
+        address: [inputRule('whitelist.address')],
       });
     }
 
     // 付款人 · 个人
     if (role === 1 && entityType === 2) {
       Object.assign(result, {
-        given_name: [inputRule('whitelist.givenName')], surname: [inputRule('whitelist.surname')], nationality: [selectRule('whitelist.nationality')], residence_country: [selectRule('whitelist.residenceCountry')], birth_date: [selectRule('whitelist.birthDate')], document_type: [selectRule('whitelist.documentType')], document_no: [inputRule('whitelist.documentNo')], city: [inputRule('whitelist.city')], address: [inputRule('whitelist.address')],
+        given_name: [inputRule('whitelist.givenName')],
+        surname: [inputRule('whitelist.surname')],
+        nationality: [selectRule('whitelist.nationality')],
+        residence_country: [selectRule('whitelist.residenceCountry')],
+        birth_date: [selectRule('whitelist.birthDate')],
+        document_type: [selectRule('whitelist.documentType')],
+        document_no: [inputRule('whitelist.documentNo')],
+        city: [inputRule('whitelist.city')],
+        address: [inputRule('whitelist.address')],
       });
     }
 
     // 收款人 · 公司
     if (role === 2 && entityType === 1) {
       Object.assign(result, {
-        company_name: [inputRule('whitelist.companyName')], operating_country: [selectRule('whitelist.operatingCountry')], city: [inputRule('whitelist.city')], address: [inputRule('whitelist.address')], bank_name: [inputRule('whitelist.bankName')], bank_account: [inputRule('whitelist.bankAccount')], swift: [inputRule('SWIFT')], remittance_purpose: [selectRule('whitelist.remittancePurpose')],
+        company_name: [inputRule('whitelist.companyName')],
+        operating_country: [selectRule('whitelist.operatingCountry')],
+        city: [inputRule('whitelist.city')],
+        address: [inputRule('whitelist.address')],
+        bank_name: [inputRule('whitelist.bankName')],
+        bank_country: [selectRule('whitelist.bankCountry')],
+        bank_account: [inputRule('whitelist.bankAccount')],
+        swift: [inputRule('SWIFT')],
+        remittance_purpose: [selectRule('whitelist.remittancePurpose')],
       });
     }
 
     // 收款人 · 个人
     if (role === 2 && entityType === 2) {
       Object.assign(result, {
-        given_name: [inputRule('whitelist.givenName')], surname: [inputRule('whitelist.surname')], nationality: [selectRule('whitelist.nationality')], residence_country: [selectRule('whitelist.residenceCountry')], city: [inputRule('whitelist.city')], address: [inputRule('whitelist.address')], bank_name: [inputRule('whitelist.bankName')], bank_account: [inputRule('whitelist.bankAccount')], swift: [inputRule('SWIFT')], remittance_purpose: [selectRule('whitelist.remittancePurpose')],
+        given_name: [inputRule('whitelist.givenName')],
+        surname: [inputRule('whitelist.surname')],
+        nationality: [selectRule('whitelist.nationality')],
+        residence_country: [selectRule('whitelist.residenceCountry')],
+        city: [inputRule('whitelist.city')],
+        address: [inputRule('whitelist.address')],
+        bank_name: [inputRule('whitelist.bankName')],
+        bank_country: [selectRule('whitelist.bankCountry')],
+        bank_account: [inputRule('whitelist.bankAccount')],
+        swift: [inputRule('SWIFT')],
+        remittance_purpose: [selectRule('whitelist.remittancePurpose')],
       });
     }
     return result;
   });
-  function fieldLabel(key: string) { return key === 'SWIFT' ? key : t(key); }
-  function inputRule(key: string) { return { required: true, message: t('common.messages.enterField', { field: fieldLabel(key) }), trigger: 'blur' }; }
-  function selectRule(key: string) { return { required: true, message: t('common.messages.selectField', { field: fieldLabel(key) }), trigger: 'change' }; }
+  function fieldLabel(key: string) {
+    return key === 'SWIFT' ? key : t(key);
+  }
+  function inputRule(key: string) {
+    return {
+      required: true,
+      message: t('common.messages.enterField', { field: fieldLabel(key) }),
+      trigger: 'blur',
+    };
+  }
+  function selectRule(key: string) {
+    return {
+      required: true,
+      message: t('common.messages.selectField', { field: fieldLabel(key) }),
+      trigger: 'change',
+    };
+  }
 
   /** -------------------- 接口参数组装 -------------------- */
   function buildPayload(): SubmitWhitelistPayload | null {
@@ -185,6 +259,7 @@ export function useWhitelistSubmitForm() {
         city: formState.city.trim(),
         address: formState.address.trim(),
         bank_name: formState.bank_name.trim(),
+        bank_country: formState.bank_country.trim(),
         bank_account: formState.bank_account.trim(),
         swift: formState.swift.trim(),
         intermediary_swift: formState.intermediary_swift.trim() || undefined,
@@ -202,6 +277,7 @@ export function useWhitelistSubmitForm() {
       city: formState.city.trim(),
       address: formState.address.trim(),
       bank_name: formState.bank_name.trim(),
+      bank_country: formState.bank_country.trim(),
       bank_account: formState.bank_account.trim(),
       swift: formState.swift.trim(),
       intermediary_swift: formState.intermediary_swift.trim() || undefined,
@@ -211,7 +287,11 @@ export function useWhitelistSubmitForm() {
   }
 
   /** -------------------- 附件提取与校验 -------------------- */
-  async function handleFileChange(file: UploadFile, currentFiles: UploadFiles, uploadFile: (file: File) => Promise<WhitelistFile>) {
+  async function handleFileChange(
+    file: UploadFile,
+    currentFiles: UploadFiles,
+    uploadFile: (file: File) => Promise<WhitelistFile>,
+  ) {
     fileList.value = currentFiles;
     if (totalFileCount.value > MAX_FILE_COUNT) {
       ElMessage.warning(t('whitelist.maxFiles'));
@@ -219,7 +299,10 @@ export function useWhitelistSubmitForm() {
       return;
     }
     if (!file.raw || file.status === 'success') return;
-    if (file.raw.size > MAX_FILE_SIZE || !ALLOWED_FILE_EXTENSIONS.has(file.raw.name.split('.').pop()?.toLowerCase() || '')) {
+    if (
+      file.raw.size > MAX_FILE_SIZE ||
+      !ALLOWED_FILE_EXTENSIONS.has(file.raw.name.split('.').pop()?.toLowerCase() || '')
+    ) {
       ElMessage.warning(t('whitelist.uploadHint'));
       fileList.value = fileList.value.filter((item) => item.uid !== file.uid);
       return;
@@ -259,7 +342,10 @@ export function useWhitelistSubmitForm() {
     return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
   }
 
-  function readEnum<T extends 1 | 2>(data: Record<string, unknown>, key: keyof WhitelistSubmitFormState): T | null {
+  function readEnum<T extends 1 | 2>(
+    data: Record<string, unknown>,
+    key: keyof WhitelistSubmitFormState,
+  ): T | null {
     const value = Number(data[key]);
     return value === 1 || value === 2 ? (value as T) : null;
   }
@@ -293,6 +379,7 @@ export function useWhitelistSubmitForm() {
       city: readString(data, 'city'),
       address: readString(data, 'address'),
       bank_name: readString(data, 'bank_name'),
+      bank_country: readString(data, 'bank_country'),
       bank_account: readString(data, 'bank_account'),
       swift: readString(data, 'swift'),
       intermediary_swift: readString(data, 'intermediary_swift'),
@@ -308,7 +395,8 @@ export function useWhitelistSubmitForm() {
     if (!(await formRef.value.validate().catch(() => false))) return null;
     const business = buildPayload() as Omit<EditWhitelistPayload, 'id'> | null;
     if (!business) return null;
-    if (fileList.value.some((item) => item.status === 'uploading' || item.status === 'ready')) return null;
+    if (fileList.value.some((item) => item.status === 'uploading' || item.status === 'ready'))
+      return null;
     const fileIds = fileList.value
       .map((item) => (item.response as WhitelistFile | undefined)?.file_id)
       .filter((id): id is number => typeof id === 'number');
@@ -317,7 +405,9 @@ export function useWhitelistSubmitForm() {
     const retainedIds = retainedFileIds.value;
     const originalIds = originalFileIds.value;
     // 未移除原附件时省略字段；全部移除时必须保留 []，不可转成 undefined。
-    const retainedChanged = retainedIds.length !== originalIds.length || retainedIds.some((id) => !originalIds.includes(id));
+    const retainedChanged =
+      retainedIds.length !== originalIds.length ||
+      retainedIds.some((id) => !originalIds.includes(id));
     if (originalIds.length && retainedChanged) business.retained_file_ids = retainedIds;
 
     return { business };
@@ -350,9 +440,3 @@ export function useWhitelistSubmitForm() {
     loadDetail,
   };
 }
-
-
-
-
-
-

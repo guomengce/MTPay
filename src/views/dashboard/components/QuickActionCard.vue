@@ -91,7 +91,7 @@ const emit = defineEmits<{ click: [] }>();
 
 @include mobile {
   .quick-action-card {
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     padding: 15px 16px;
 
@@ -104,7 +104,6 @@ const emit = defineEmits<{ click: [] }>();
 
     &__text {
       gap: 5px;
-      padding-top: 1px;
 
       strong {
         overflow: visible;
@@ -115,7 +114,6 @@ const emit = defineEmits<{ click: [] }>();
     }
 
     &__arrow {
-      margin-top: 13px;
       flex: 0 0 auto;
     }
   }

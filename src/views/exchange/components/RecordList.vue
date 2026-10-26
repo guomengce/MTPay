@@ -2,7 +2,8 @@
   <AdminPanel class="record-list" :title="t('exchange.records')">
     <template #extra>
       <div class="filter-bar">
-      <el-select v-model="statusFilter" :placeholder="t('exchange.orderStatus')" clearable>
+      <!-- 兑换审核暂时隐藏，保留以便恢复。
+<el-select v-model="statusFilter" :placeholder="t('exchange.orderStatus')" clearable>
         <el-option
           v-for="item in statusOptions"
           :key="item.value"
@@ -10,6 +11,7 @@
           :label="item.label"
         />
       </el-select>
+-->
       <el-input v-model="orderNoFilter" :placeholder="t('exchange.orderNo')" clearable />
       <el-date-picker
         v-model="dateRange"
@@ -65,7 +67,8 @@
         </template>
       </el-table-column>
       
-      <el-table-column :label="t('exchange.status')" min-width="120">
+      <!-- 兑换审核暂时隐藏，保留以便恢复。
+<el-table-column :label="t('exchange.status')" min-width="120">
         <template #default="{ row }">
           <StatusBadge
             :label="statusOptions.find((item) => item.value === row.status)?.label || row.status_name"
@@ -74,6 +77,7 @@
           />
         </template>
       </el-table-column>
+-->
       <el-table-column :label="t('exchange.actions')" min-width="110" fixed="right" align="center">
         <template #default="{ row }">
           <el-button plain type="primary" size="small" :icon="View" @click="emit('detail', row.id)">
@@ -153,8 +157,10 @@ const statusOptions = computed(() => [{ value: 0, label: t('exchange.pending') }
 const sourceCurrencies = computed(() => props.sourceCurrencies ?? []);
 const cardItems = computed<ResponsiveCardItem[]>(() => props.list.map((row) => ({
   key: String(row.id), title: row.order_no, subtitle: formatTime(row.submitted_at),
+/* 兑换审核暂时隐藏，保留以便恢复。
   status: { label: statusOptions.value.find((item) => item.value === row.status)?.label || row.status_name, type: statusMap[row.status]?.type, effect: statusMap[row.status]?.effect },
   pending: statusMap[row.status]?.effect === 'pending', accent: 'warning',
+*/
   fields: [
     { label: t('exchange.sourceAsset'), value: `${formatMoney(row.source_amount)} ${row.source_currency.code}`, strong: true },
     { label: t('records.exchangeRate'), value: formatExchangeRate(row.exchange_rate), strong: true },
