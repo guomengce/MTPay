@@ -162,6 +162,8 @@ function goLogin() {
 </script>
 
 <style scoped lang="scss">
+@use "@/styles/auth-layout.scss" as authLayout;
+
 .activate-page {
   position: relative;
   display: grid;
@@ -334,4 +336,8 @@ function goLogin() {
     font-size: 23px;
   }
 }
+
+.activate-page { @include authLayout.mobile-page; }
+.activate-card { @include authLayout.mobile-card; }
+@include mobile { .activate-page { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 </style>

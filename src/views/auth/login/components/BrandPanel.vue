@@ -266,7 +266,7 @@
   &__route--ring-base {
     stroke: url('#routeSoft');
     stroke-width: 2.2;
-    opacity: 0.58;
+    // opacity: 0.58;
     filter: url('#softGlow');
   }
 
@@ -274,7 +274,7 @@
     stroke: url('#routeMain');
     stroke-dasharray: 330 1228;
     stroke-dashoffset: 735;
-    stroke-width: 3.6;
+    stroke-width: 2.2;
     filter: url('#softGlow');
   }
 

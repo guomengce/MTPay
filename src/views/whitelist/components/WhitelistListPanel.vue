@@ -155,7 +155,7 @@ function statusBadge(item: WhitelistItem) {
   const keys = ['pending', 'filesRequired', 'approved', 'rejected', 'disabled'];
   return {
     ...WHITELIST_STATUS_MAP[item.status],
-    label: keys[item.status] ? t(`whitelistStatus.${keys[item.status]}`) : item.status_name,
+    label: keys[item.status] ? t(`whitelistStatus.${keys[item.status]}`) : t('account.unknownStatus'),
   };
 }
 </script>

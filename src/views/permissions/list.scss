@@ -1,0 +1,46 @@
+@use '@/styles/breakpoints.scss' as *;
+.management-card {
+  min-width: 0;
+  overflow: hidden;
+  border-color: #dfe7ef;
+  border-radius: 16px;
+  box-shadow: 0 16px 42px rgb(16 30 54 / 7%);
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+h3 {
+  margin: 0;
+  font-size: 16px;
+}
+small {
+  margin-left: 12px;
+  color: #8993a3;
+  font-weight: 400;
+}
+.management-pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  overflow-x: auto;
+}
+@include mobile {
+  .management-card {
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .toolbar {
+    margin: 16px 0;
+  }
+  .management-card :deep(.el-card__body) {
+    padding: 12px;
+  }
+}

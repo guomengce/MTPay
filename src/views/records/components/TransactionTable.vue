@@ -78,7 +78,7 @@
           <StatusBadge
             :label="statusLabel(row)"
             :type="statusType(row)"
-            :effect="statusEffect(row)"
+            :effect="transactionPendingEffect(row)"
           />
         </template>
       </el-table-column>
@@ -101,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import { transactionPendingEffect, transactionStatusKey } from '@/utils/statusTranslation';
 import { formatMoney } from '@/utils/formatMoney';
 
 import { View } from '@element-plus/icons-vue';
@@ -124,8 +125,7 @@ function canViewDetail(row: TransactionItem) {
   return hasTransactionDetailRoute(row);
 }
 function statusLabel(row: TransactionItem) {
-  const key = row.status_group === 'needs_supplement' ? 'supplement' : row.status_group;
-  return t(`records.${key}`);
+  return t(transactionStatusKey(row));
 }
 
 function contentLabel(row: TransactionItem) {
@@ -160,11 +160,6 @@ function statusType(row: TransactionItem): StatusBadgeType {
   return 'warning';
 }
 
-function statusEffect(row: TransactionItem) {
-  return row.status_group === 'pending' || row.status_group === 'needs_supplement'
-    ? 'pending'
-    : undefined;
-}
 </script>
 
 <style scoped lang="scss">

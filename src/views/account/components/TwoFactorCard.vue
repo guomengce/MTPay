@@ -8,7 +8,6 @@
         </el-tag>
       </header>
     <div class="two-factor-settings__body">
-      <el-alert v-if="error" :title="t('twoFactorSettings.failed')" type="error" :closable="false" show-icon />
       <el-button v-if="enabled === null" :disabled="busy" @click="loadStatus">{{ t('twoFactorSettings.retry') }}</el-button>
       <template v-else-if="setup">
         <div class="two-factor-settings__setup">
@@ -25,7 +24,7 @@
         </div>
       </template>
       <el-form v-if="setup || disabling" label-position="top" @submit.prevent="submit">
-        <el-form-item :label="t('twoFactorSettings.code')" :error="invalid ? t('twoFactor.codeInvalid') : ''">
+        <el-form-item :label="t('twoFactorSettings.code')">
           <el-input v-model="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" :disabled="busy" :placeholder="t('twoFactorSettings.code')" />
         </el-form-item>
         <div class="two-factor-settings__actions">
@@ -102,7 +101,7 @@ function start() {
 async function submit() {
   if (busy.value || (!setup.value && !disabling.value)) return;
   invalid.value = !/^\d{6}$/.test(code.value);
-  if (invalid.value) return;
+  if (invalid.value) { ElMessage.warning(t('twoFactor.codeInvalid')); return; }
   await run(async current => {
     if (disabling.value) {
       const confirmed = await confirmPortalAction({

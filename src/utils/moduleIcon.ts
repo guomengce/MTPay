@@ -15,6 +15,7 @@ const moduleIcons: Record<string, string> = {
   transactions: 'ri-file-list-3-line',
   records: 'ri-file-list-3-line',
   permission: 'ri-admin-line',
+  permissions: 'ri-shield-keyhole-line',
   roles: 'ri-key-2-line',
   log: 'ri-history-line',
   reservation: 'ri-calendar-event-line',
@@ -25,3 +26,4 @@ const moduleIcons: Record<string, string> = {
 export function moduleIcon(path: string): string | undefined {
   return moduleIcons[path.split('/').filter(Boolean)[0] || ''];
 }
+

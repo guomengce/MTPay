@@ -37,7 +37,7 @@ export function useTwoFactorLogin() {
       const result = await verifyTwoFactorLogin({ login_challenge: pending.challenge, code: code.value });
       if (!active || getLoginChallenge() !== pending) return;
       completeLogin(result);
-      await router.replace(pending.redirect);
+      await router.replace('/dashboard');
     } catch (failure) {
       // Backend enforces the five-error limit. Do not count network failures as invalid codes.
       // The request layer displays the exact server error, including an exhausted challenge.

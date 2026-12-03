@@ -1,7 +1,9 @@
 <template>
   <div class="withdrawal-detail-content">
     <section class="wd-panel wd-overview">
-      <OrderHeader :detail="detail" /><ReviewCard
+      <OrderHeader :detail="detail"
+        ><template #actions><slot name="actions" /></template></OrderHeader
+      ><ReviewCard
         :detail="detail"
         :readonly="readonly"
         @supplement="emit('supplement', $event)"

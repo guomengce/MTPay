@@ -3,31 +3,75 @@
     <AdminHero :title="t('withdrawal.title')" icon="ri-hand-coin-line" />
 
     <section class="withdrawal-page__content">
-      <section v-if="twoFactorEnabled === false" class="withdrawal-security-gate" role="alert">
+      <section v-if="can('withdrawal.submit') && twoFactorEnabled === false" class="withdrawal-security-gate" role="alert">
         <span class="withdrawal-security-gate__icon"><i class="ri-shield-keyhole-line" /></span>
         <div class="withdrawal-security-gate__copy">
-          <strong>{{ t(paymentStatus?.has_payment_password === false ? 'paymentPassword.bothRequiredTitle' : 'withdrawal.twoFactorRequiredTitle') }}</strong>
-          <p>{{ t(paymentStatus?.has_payment_password === false ? 'paymentPassword.bothRequiredDescription' : 'withdrawal.twoFactorRequiredDescription') }}</p>
+          <strong>{{
+            t(
+              paymentStatus?.has_payment_password === false
+                ? 'paymentPassword.bothRequiredTitle'
+                : 'withdrawal.twoFactorRequiredTitle',
+            )
+          }}</strong>
+          <p>
+            {{
+              t(
+                paymentStatus?.has_payment_password === false
+                  ? 'paymentPassword.bothRequiredDescription'
+                  : 'withdrawal.twoFactorRequiredDescription',
+              )
+            }}
+          </p>
         </div>
         <el-button type="danger" plain @click="openSecuritySettings">
-          {{ t(paymentStatus?.has_payment_password === false ? 'paymentPassword.settings' : 'withdrawal.enableTwoFactor') }}
+          {{
+            t(
+              paymentStatus?.has_payment_password === false
+                ? 'paymentPassword.settings'
+                : 'withdrawal.enableTwoFactor',
+            )
+          }}
           <i class="ri-arrow-right-line" />
         </el-button>
       </section>
-      <section v-if="twoFactorEnabled === true && paymentStatus && (!paymentStatus.has_payment_password || paymentStatus.locked_until)" class="withdrawal-security-gate" role="alert">
+      <section
+        v-if="
+          can('withdrawal.submit') &&
+          twoFactorEnabled === true &&
+          paymentStatus &&
+          (!paymentStatus.has_payment_password || paymentStatus.locked_until)
+        "
+        class="withdrawal-security-gate"
+        role="alert"
+      >
         <span class="withdrawal-security-gate__icon"><i class="ri-lock-password-line" /></span>
-        <div class="withdrawal-security-gate__copy"><strong>{{ t('paymentPassword.title') }}</strong><p>{{ paymentStatus.locked_until ? t('paymentPassword.locked', { time: paymentStatus.locked_until }) : t('paymentPassword.required') }}</p></div>
-        <el-button type="danger" plain @click="router.push({ name: 'Account', hash: '#payment-password-settings' })">{{ t(paymentStatus.locked_until ? 'paymentPassword.forgot' : 'paymentPassword.setup') }}</el-button>
+        <div class="withdrawal-security-gate__copy">
+          <strong>{{ t('paymentPassword.title') }}</strong>
+          <p>
+            {{
+              paymentStatus.locked_until
+                ? t('paymentPassword.locked', { time: paymentStatus.locked_until })
+                : t('paymentPassword.required')
+            }}
+          </p>
+        </div>
+        <el-button
+          type="danger"
+          plain
+          @click="router.push({ name: 'Account', hash: '#payment-password-settings' })"
+          >{{
+            t(paymentStatus.locked_until ? 'paymentPassword.forgot' : 'paymentPassword.setup')
+          }}</el-button
+        >
       </section>
-      <el-alert v-if="paymentStatusError" :title="paymentStatusError" type="error" :closable="false"><el-button text @click="loadPaymentStatus">{{ t('paymentPassword.refresh') }}</el-button></el-alert>
-      <el-button v-if="paymentStatus?.locked_until" text @click="loadPaymentStatus">{{ t('paymentPassword.refresh') }}</el-button>
-      <el-alert
-        v-if="securityError && !securityDialogVisible"
-        :title="securityError"
-        type="error"
-        :closable="false"
-      />
+      <el-button v-if="can('withdrawal.submit') && paymentStatusError" text @click="loadPaymentStatus">{{
+          t('paymentPassword.refresh')
+        }}</el-button>
+      <el-button v-if="can('withdrawal.submit') && paymentStatus?.locked_until" text @click="loadPaymentStatus">{{
+        t('paymentPassword.refresh')
+      }}</el-button>
       <ApplyForm
+        v-if="can('withdrawal.submit')"
         ref="applyFormRef"
         :currency-options="currencyOptions"
         :payers="config?.payers"
@@ -92,13 +136,18 @@
 </template>
 
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 /**
  * 法币出金页面（代理端）
  * - 提交与列表通过 useWithdrawalManagement 串联；
  * - 详情与补件统一进入独立详情页处理。
  */
 import { computed, onMounted, onBeforeUnmount, ref, nextTick } from 'vue';
-import { getPaymentPasswordStatus, type PaymentPasswordStatus } from '@/api/modules/paymentPassword';
+import {
+  getPaymentPasswordStatus,
+  type PaymentPasswordStatus,
+} from '@/api/modules/paymentPassword';
 import { paymentError, onPaymentSecurityChanged } from '@/utils/paymentPassword';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
@@ -157,12 +206,27 @@ const twoFactorEnabled = ref<boolean | null>(null);
 const paymentStatus = ref<PaymentPasswordStatus | null>(null);
 const paymentStatusError = ref('');
 const paymentLoading = ref(false);
-const paymentAllowed = computed(() => !paymentLoading.value && twoFactorEnabled.value === true && paymentStatus.value?.has_payment_password === true && !paymentStatus.value.locked_until);
+const paymentAllowed = computed(
+  () =>
+    !paymentLoading.value &&
+    twoFactorEnabled.value === true &&
+    paymentStatus.value?.has_payment_password === true &&
+    !paymentStatus.value.locked_until,
+);
 async function loadPaymentStatus() {
-  paymentLoading.value = true; paymentStatusError.value = '';
-  try { paymentStatus.value = await getPaymentPasswordStatus(); twoFactorEnabled.value = paymentStatus.value.two_factor_enabled; }
-  catch (e) { paymentStatus.value = null; twoFactorEnabled.value = null; paymentStatusError.value = paymentError(e) || t('paymentPassword.loadFailed'); }
-  finally { paymentLoading.value = false; }
+  if (!can('withdrawal.submit')) return;
+  paymentLoading.value = true;
+  paymentStatusError.value = '';
+  try {
+    paymentStatus.value = await getPaymentPasswordStatus();
+    twoFactorEnabled.value = paymentStatus.value.two_factor_enabled;
+  } catch (e) {
+    paymentStatus.value = null;
+    twoFactorEnabled.value = null;
+    paymentStatusError.value = paymentError(e) || t('paymentPassword.loadFailed');
+  } finally {
+    paymentLoading.value = false;
+  }
 }
 const {
   visible: securityDialogVisible,
@@ -184,17 +248,17 @@ const {
   submit: submitSecurity,
 } = useWithdrawalSecurity({
   refresh: async () => {
-    await Promise.all([loadConfig(true), fetchList(), loadPaymentStatus()]);
+    await Promise.all([can('withdrawal.submit') ? loadConfig(true) : Promise.resolve(), fetchList(), loadPaymentStatus()]);
   },
-  completed: async () => {
+  completed: async (order) => {
     applyFormRef.value?.reset();
-    ElMessage.success(t('withdrawalSecurity.submitted'));
+    ElMessage.success(t(order.status === 7 ? 'teamWithdrawal.submitted' : 'withdrawalSecurity.submitted'));
     await Promise.all([loadConfig(true), fetchList(), loadPaymentStatus()]);
   },
 });
 
 function handleSubmit(payload: Parameters<typeof beginSecurity>[0]) {
-  if (!paymentAllowed.value) return;
+  if (!can('withdrawal.submit') || !paymentAllowed.value) return;
   beginSecurity(payload);
 }
 
@@ -283,7 +347,9 @@ onMounted(async () => {
   if (route.hash === '#records') recordsRef.value?.$el.scrollIntoView({ block: 'start' });
   await Promise.all([loadConfig(true), fetchList(), loadPaymentStatus()]);
 });
-const stopPaymentEvents = onPaymentSecurityChanged(() => { void loadPaymentStatus(); });
+const stopPaymentEvents = onPaymentSecurityChanged(() => {
+  void loadPaymentStatus();
+});
 onBeforeUnmount(stopPaymentEvents);
 const { t } = useI18n();
 </script>

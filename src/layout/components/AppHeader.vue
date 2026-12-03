@@ -154,7 +154,11 @@ const breadcrumbs = computed<CrumbItem[]>(() => {
   return [{ title: 'menu.platform', path: '/dashboard' }, ...items];
 });
 
-const userName = computed(() => authStore.userInfo?.name || t('auth.guest'));
+const userName = computed(() => {
+ const user=authStore.userInfo;
+ if(user?.isOwner===false) return user.memberName?.trim() || user.email;
+ return user?.name || t('auth.guest');
+});
 const userInitial = computed(() => {
   const name = userName.value.trim();
   return name ? name.charAt(0).toUpperCase() : 'U';
@@ -236,6 +240,7 @@ async function handleUserCommand(command: string) {
   }
 }
 .app-header {
+  flex-shrink: 0;
   position: relative;
   z-index: 10;
   display: flex;
@@ -510,10 +515,7 @@ async function handleUserCommand(command: string) {
   }
 
   .app-header__crumb {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 0 12px;
-    font-size: 13px;
+    display: none;
   }
 
   .app-header__status,

@@ -1,3 +1,4 @@
+import type { ActorSnapshot } from './actor';
 /**
  * 代理端 USD 出金模块。
  * 所有业务接口均根据 Token 识别代理，不传 user_id；金额保持十进制字符串。
@@ -85,19 +86,22 @@ export interface WithdrawalRecord {
   actor_type: number;
   actor_id: number | null;
   actor_name: string | null;
+  actor_snapshot?: ActorSnapshot | null;
   message: string | null;
   files: WithdrawalFile[];
   created_at: string | null;
 }
 
-export type WithdrawalStatus = 0 | 1 | 2 | 3 | 4 | 5;
+export type WithdrawalStatus = 0 | 1 | 2 | 3 | 4 | 5 | 7 | 8;
 
 export interface WithdrawalAvailableActions {
+  can_review_team?: boolean;
   can_supplement_withdrawal: boolean;
   can_supplement_risk: boolean;
 }
 
 export interface WithdrawalOrder {
+  submitted_by?: ActorSnapshot | null;
   id: number;
   order_no: string;
   user: { id: number; agent_code: string; company_name: string; email: string };
@@ -112,6 +116,8 @@ export interface WithdrawalOrder {
   application_file_count: number;
   payment_file_count: number;
   submitted_at: string | null;
+  platform_submitted_at?: string | null;
+  team_rejection_reason?: string | null;
   updated_at: string | null;
   available_actions?: WithdrawalAvailableActions;
   risk?: {
@@ -275,6 +281,36 @@ export function fetchWithdrawalDetail(id: number) {
   return request.get<unknown, WithdrawalOrderDetail>('/web/getWithdrawalInfo', { params: { id } });
 }
 
+interface TeamWithdrawalChallengePayload {
+  id: number;
+  security_challenge: string;
+}
+
+export const teamWithdrawalSecurity = {
+  create: (payload: { id: number }) =>
+    request.post<unknown, WithdrawalSecurityChallenge>(
+      '/web/createTeamWithdrawalSecurityChallenge', payload,
+    ),
+  sendEmail: (payload: TeamWithdrawalChallengePayload) =>
+    request.post<unknown, { expires_in: number }>('/web/sendTeamWithdrawalEmailCode', payload),
+  verifyEmail: (payload: TeamWithdrawalChallengePayload & { email_code: string }) =>
+    request.post<unknown, { email_verified: boolean }>('/web/verifyTeamWithdrawalEmailCode', payload),
+  verifyTwoFactor: (payload: TeamWithdrawalChallengePayload & { code: string }) =>
+    request.post<unknown, { two_factor_verified: boolean }>(
+      '/web/verifyTeamWithdrawalTwoFactor', payload,
+    ),
+  cancel: (security_challenge: string) =>
+    request.post<unknown, []>('/web/cancelTeamWithdrawalSecurityChallenge', { security_challenge }),
+  submit: (payload: TeamWithdrawalChallengePayload & { payment_password: string }) =>
+    reviewTeamWithdrawal({ ...payload, decision: 'approve' }),
+};
+
+export function reviewTeamWithdrawal(payload:
+  | (TeamWithdrawalChallengePayload & { decision: 'approve'; payment_password: string })
+  | { id: number; decision: 'reject'; reason: string }
+) {
+  return request.post<unknown, WithdrawalOrderDetail>('/web/reviewTeamWithdrawal', payload);
+}
 /** 待补件订单提交新一轮文件。 */
 export function supplementWithdrawal(payload: SupplementWithdrawalPayload) {
   return request.post<unknown, WithdrawalOrderDetail>('/web/supplementWithdrawal', payload);

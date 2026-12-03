@@ -81,7 +81,7 @@
         <el-table-column :label="t('withdrawal.status')" min-width="200">
           <template #default="{ row }">
             <StatusBadge
-              :label="statusLabel(row.status, row.status_name)"
+              :label="statusLabel(row.status)"
               :type="statusMap[row.status as WithdrawalStatus]?.type"
               :effect="statusMap[row.status as WithdrawalStatus]?.effect"
             />
@@ -96,6 +96,13 @@
           <template #default="{ row }">
             <div class="record-list__actions">
               <el-button
+                v-if="row.status === 7 && row.available_actions?.can_review_team === true"
+                type="primary"
+                size="small"
+                @click="emit('detail', row.id)"
+                >{{ t('teamWithdrawal.review') }}</el-button
+              >
+              <el-button
                 type="primary"
                 plain
                 size="small"
@@ -105,7 +112,11 @@
                 {{ t('withdrawal.details') }}
               </el-button>
               <el-button
-                v-if="row.available_actions?.can_supplement_withdrawal"
+                v-if="
+                  ![7, 8].includes(row.status) &&
+                  can('withdrawal.supplement') &&
+                  row.available_actions?.can_supplement_withdrawal
+                "
                 type="warning"
                 plain
                 size="small"
@@ -114,7 +125,11 @@
                 >{{ t('withdrawal.supplement') }}</el-button
               >
               <el-button
-                v-if="row.risk?.can_supplement_risk === true"
+                v-if="
+                  ![7, 8].includes(row.status) &&
+                  can('withdrawal.supplement') &&
+                  row.risk?.can_supplement_risk === true
+                "
                 type="warning"
                 plain
                 size="small"
@@ -145,6 +160,9 @@
 </template>
 
 <script setup lang="ts">
+import { withdrawalStatusKey } from '@/utils/statusTranslation';
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 import { formatMoney } from '@/utils/formatMoney';
 
 /**
@@ -201,6 +219,8 @@ const statusOptions = computed(() => [
   { value: 3, label: t('withdrawal.completed') },
   { value: 4, label: t('withdrawal.rejected') },
   { value: 5, label: t('withdrawal.failed') },
+  { value: 7, label: t('teamWithdrawal.pending') },
+  { value: 8, label: t('teamWithdrawal.rejected') },
 ]);
 
 const cardItems = computed<ResponsiveCardItem[]>(() =>
@@ -209,12 +229,12 @@ const cardItems = computed<ResponsiveCardItem[]>(() =>
     title: row.order_no,
     subtitle: formatTime(row.submitted_at),
     status: {
-      label: statusLabel(row.status, row.status_name),
+      label: statusLabel(row.status),
       type: statusMap[row.status]?.type,
       effect: statusMap[row.status]?.effect,
     },
     pending: statusMap[row.status]?.effect === 'pending',
-    accent: row.status === 4 || row.status === 5 ? 'danger' : 'primary',
+    accent: [4, 5, 8].includes(row.status) ? 'danger' : 'primary',
     fields: [
       {
         label: t('withdrawal.payer'),
@@ -235,6 +255,12 @@ const cardItems = computed<ResponsiveCardItem[]>(() =>
     ],
     actions: [
       {
+        key: 'team-review',
+        label: t('teamWithdrawal.review'),
+        type: 'primary',
+        visible: row.status === 7 && row.available_actions?.can_review_team === true,
+      },
+      {
         key: 'detail',
         label: t('common.actions.details'),
         icon: View,
@@ -247,7 +273,10 @@ const cardItems = computed<ResponsiveCardItem[]>(() =>
         icon: Upload,
         type: 'warning',
         plain: true,
-        visible: Boolean(row.available_actions?.can_supplement_withdrawal),
+        visible:
+          ![7, 8].includes(row.status) &&
+          can('withdrawal.supplement') &&
+          Boolean(row.available_actions?.can_supplement_withdrawal),
       },
       {
         key: 'risk-supplement',
@@ -255,7 +284,10 @@ const cardItems = computed<ResponsiveCardItem[]>(() =>
         icon: Upload,
         type: 'warning',
         plain: true,
-        visible: row.risk?.can_supplement_risk === true,
+        visible:
+          ![7, 8].includes(row.status) &&
+          can('withdrawal.supplement') &&
+          row.risk?.can_supplement_risk === true,
       },
     ],
   })),
@@ -302,22 +334,13 @@ function formatTime(value: string | null) {
 function entityTypeName(value: 1 | 2) {
   return value === 1 ? t('withdrawal.company') : t('withdrawal.individual');
 }
-function statusLabel(value: number, fallback = '') {
-  return (
-    [
-      t('withdrawal.pending'),
-      t('withdrawal.filesRequired'),
-      t('withdrawal.processing'),
-      t('withdrawal.completed'),
-      t('withdrawal.rejected'),
-      t('withdrawal.failed'),
-    ][value] || fallback
-  );
+function statusLabel(value: number) {
+  return t(withdrawalStatusKey(value));
 }
 function handleCardAction(actionKey: string, itemKey: string) {
   const row = props.list.find((item) => item.id === Number(itemKey));
   if (!row) return;
-  if (actionKey === 'detail') emit('detail', row.id);
+  if (actionKey === 'detail' || actionKey === 'team-review') emit('detail', row.id);
   if (actionKey === 'supplement') emit('supplement', row);
   if (actionKey === 'risk-supplement') emit('risk-supplement', row);
 }

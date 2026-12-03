@@ -1,6 +1,5 @@
 <template>
   <el-form label-position="top" :disabled="busy" @submit.prevent="submit">
-    <el-alert v-if="error" :title="error" type="error" :closable="false" />
     
     <el-form-item required v-if="mode === 'change'" :label="t('paymentPassword.oldPassword')"
       ><el-input
@@ -49,6 +48,7 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ElMessage } from 'element-plus';
 import * as api from '@/api/modules/paymentPassword';
 import {
   paymentPasswordPattern as pattern,
@@ -84,10 +84,12 @@ async function submit() {
     (props.mode !== 'change' && !pattern.test(code.value))
   ) {
     error.value = t('paymentPassword.invalid');
+    ElMessage.warning(error.value);
     return;
   }
   if (props.mode === 'reset' && !/^[a-f0-9]{64}$/.test(props.token || '')) {
     error.value = t('paymentPassword.invalidLink');
+    ElMessage.warning(error.value);
     return;
   }
   setBusy(true);

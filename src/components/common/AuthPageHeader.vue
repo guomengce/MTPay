@@ -40,7 +40,11 @@ defineProps<{ overlay?: boolean }>();
   }
 
   @include mobile {
-    padding: 25px 28px;
+    padding: 16px;
+
+    img {
+      width: clamp(120px, 36vw, 150px);
+    }
   }
 }
 </style>

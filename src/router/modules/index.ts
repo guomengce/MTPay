@@ -151,4 +151,10 @@ export const featureRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/notifications/index.vue'),
     meta: { title: 'notifications.title', icon: '', requiresAuth: true, hidden: true },
   },
+  {
+    path: '/permissions',
+    name: 'Permissions',
+    component: () => import('@/views/permissions/index.vue'),
+    meta: { title: 'menu.permissions', icon: 'Lock', requiresAuth: true, hidden: false },
+  },
 ];

@@ -1,78 +1,74 @@
 <template>
   <section class="dashboard-page">
-    <AdminHero
-      :title="t('dashboard.title')"
-      icon="ri-dashboard-3-line"
-    >
-    </AdminHero>
-
-    <!-- 临时认证入口：移除本行组件及对应 import 即可，不影响首页其他功能。 -->
-    <VerifyEntry />
-
-    <div v-if="loading" class="dashboard-page__skeleton" :aria-label="t('dashboard.loading')">
-      <div class="dashboard-page__skeleton-metrics">
-        <el-skeleton-item v-for="index in 4" :key="index" variant="rect" />
+    <section v-if="permissionAuth.userInfo?.businessAvailable === false" class="dashboard-page__availability" role="alert">
+      <span class="availability-icon" aria-hidden="true"><i class="ri-error-warning-line" /></span>
+      <div>
+        <strong>{{ t('dashboard.businessUnavailable') }}</strong>
+        <p>{{ t('dashboard.businessUnavailableHint') }}</p>
       </div>
-      <div class="dashboard-page__skeleton-actions">
-        <el-skeleton-item v-for="index in 4" :key="index" variant="rect" />
-      </div>
-      <el-skeleton-item class="dashboard-page__skeleton-table" variant="rect" />
-    </div>
+    </section>
+    <el-skeleton v-if="loading" :rows="6" animated :aria-label="t('dashboard.loading')" />
 
     <template v-else>
-    <div class="dashboard-page__balances">
-      <BalanceCard
-        v-for="item in balances"
-        :key="item.code"
-        v-bind="item"
-        :class="{ 'dashboard-page__balance--wide': balances.length === 1 }"
-      />
-      <div class="dashboard-page__todo">
-        <div class="dashboard-page__todo-head">
-          <el-icon class="dashboard-page__todo-icon"><BellFilled /></el-icon>
-          <strong>{{ t('dashboard.pendingItems') }}</strong>
-        </div>
-        <div class="dashboard-page__todo-body">
-          <div class="dashboard-page__todo-count">
-            <span>{{ pendingCount }}</span>
-            <em>{{ t('dashboard.pending') }}</em>
+      <AdminHero :title="t('dashboard.title')" icon="ri-dashboard-3-line" />
+      <VerifyEntry v-if="canAccess('kyc')" />
+      <div class="dashboard-page__balances">
+        <BalanceCard
+          v-for="item in balances"
+          :key="item.code"
+          v-bind="item"
+          :class="{ 'dashboard-page__balance--wide': balances.length === 1 }"
+        />
+        <div class="dashboard-page__todo">
+          <div class="dashboard-page__todo-head">
+            <el-icon class="dashboard-page__todo-icon"><BellFilled /></el-icon>
+            <strong>{{ t('dashboard.pendingItems') }}</strong>
           </div>
-          <div class="dashboard-page__todo-scope">
-            <button
-              v-for="item in pendingCategories"
-              :key="item.key"
-              type="button"
-              class="dashboard-page__todo-link"
-              :disabled="item.count === 0"
-              @click="openPendingCategory(item.route)"
-            >
-              <span>{{ item.label }}</span>
-              <i class="ri-arrow-right-s-line" aria-hidden="true" />
-            </button>
-            <span v-if="!pendingCategories.length">—</span>
+          <div class="dashboard-page__todo-body">
+            <div class="dashboard-page__todo-count">
+              <span>{{ pendingCount }}</span>
+              <em>{{ t('dashboard.pending') }}</em>
+            </div>
+            <div class="dashboard-page__todo-scope">
+              <button
+                v-for="item in pendingCategories"
+                :key="item.key"
+                type="button"
+                class="dashboard-page__todo-link"
+                :disabled="item.count === 0"
+                @click="openPendingCategory(item.route)"
+              >
+                <span>{{ item.label }}</span>
+                <i class="ri-arrow-right-s-line" aria-hidden="true" />
+              </button>
+              <span v-if="!pendingCategories.length">—</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="dashboard-page__actions">
-      <QuickActionCard
-        v-for="item in quickActions"
-        :key="item.title"
-        :icon="item.icon"
-        :title="item.title"
-        @click="openQuickAction(item.route)"
-      />
-    </div>
+      <div class="dashboard-page__actions">
+        <QuickActionCard
+          v-for="item in visibleQuickActions"
+          :key="item.title"
+          :icon="item.icon"
+          :title="item.title"
+          @click="openQuickAction(item.route)"
+        />
+      </div>
 
-    <div class="dashboard-page__content">
-      <RecentTransactions :transactions="recentTransactions" />
-    </div>
+      <div class="dashboard-page__content">
+        <RecentTransactions :transactions="recentTransactions" />
+      </div>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { canAccess, can } = usePermission();
+import { useAuthStore as usePermissionAuth } from '@/stores/modules/auth';
+const permissionAuth = usePermissionAuth();
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
@@ -85,14 +81,8 @@ import RecentTransactions from './components/RecentTransactions.vue';
 import VerifyEntry from '../verify/components/VerifyEntry.vue';
 import { useDashboard } from './composables/useDashboard';
 
-const {
-  loading,
-  balances,
-  pendingCount,
-  pendingCategories,
-  recentTransactions,
-  loadOverview,
-} = useDashboard();
+const { loading, balances, pendingCount, pendingCategories, recentTransactions, loadOverview } =
+  useDashboard();
 usePageLoading(loading);
 const router = useRouter();
 const authStore = useAuthStore();
@@ -121,6 +111,32 @@ const quickActions = computed(() => [
   },
 ]);
 
+const visibleQuickActions = computed(() =>
+  quickActions.value.filter(
+    (a) =>
+      can(
+        (
+          {
+            Deposit: 'deposit.address',
+            Exchange: 'exchange.submit',
+            Withdrawal: 'withdrawal.submit',
+            Whitelist: 'whitelist.create',
+          } as Record<string, string>
+        )[String(a.route.name)] || '',
+      ) &&
+      canAccess(
+        (
+          {
+            Deposit: 'deposit',
+            Exchange: 'exchange',
+            Withdrawal: 'withdrawal',
+            Whitelist: 'whitelist',
+            Verify: 'kyc',
+          } as Record<string, string>
+        )[String(a.route.name)] || 'account',
+      ),
+  ),
+);
 function openQuickAction(route: RouteLocationRaw) {
   void router.push(route);
 }
@@ -129,40 +145,27 @@ onMounted(loadOverview);
 </script>
 
 <style scoped lang="scss">
+.dashboard-page__availability {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 17px 20px;
+  border: 1px solid #f3b8bd;
+  border-left: 4px solid #dc3d51;
+  border-radius: 15px;
+  background: linear-gradient(105deg, #fff3f4 0%, #fff 72%);
+  box-shadow: 0 10px 28px rgb(190 48 66 / 8%);
+  .availability-icon { display:grid; width:46px; height:46px; place-items:center; border-radius:13px; color:#fff; background:linear-gradient(135deg,#f06474,#c92e43); font-size:22px; box-shadow:0 8px 18px rgb(201 46 67 / 20%); }
+  strong { color:#a92134; font-size:15px; }
+  p { margin:5px 0 0; color:#83535a; font-size:13px; line-height:1.55; }
+  @media(max-width:600px) { grid-template-columns:42px minmax(0,1fr); margin-bottom:16px; padding:15px; .availability-icon {width:40px;height:40px;border-radius:11px;} }
+}
 .dashboard-page {
   position: relative;
   min-width: 0;
 
-  &__skeleton {
-    display: grid;
-    gap: 22px;
-  }
-
-  &__skeleton-metrics,
-  &__skeleton-actions {
-    display: grid;
-    gap: 20px;
-
-    .el-skeleton__item {
-      height: 136px;
-      border-radius: 16px;
-    }
-  }
-
-  &__skeleton-metrics,
-  &__skeleton-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  &__skeleton-actions .el-skeleton__item {
-    height: 82px;
-  }
-
-  &__skeleton-table {
-    width: 100%;
-    height: 270px;
-    border-radius: 18px;
-  }
   padding-top: 4px;
 
   &__banner {
@@ -322,9 +325,12 @@ onMounted(loadOverview);
       opacity: 0.7;
     }
 
-    &:hover:not(:disabled), &:focus-visible {
+    &:hover:not(:disabled),
+    &:focus-visible {
       color: #236560;
-      span { text-decoration: underline; }
+      span {
+        text-decoration: underline;
+      }
     }
 
     &:focus-visible {
@@ -337,7 +343,9 @@ onMounted(loadOverview);
       text-decoration: none;
       cursor: default;
       pointer-events: none;
-      i { visibility: hidden; }
+      i {
+        visibility: hidden;
+      }
     }
   }
 
@@ -386,9 +394,7 @@ onMounted(loadOverview);
 
   @include narrow {
     &__balances,
-    &__actions,
-    &__skeleton-metrics,
-    &__skeleton-actions {
+    &__actions {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -423,27 +429,8 @@ onMounted(loadOverview);
     }
 
     &__balances,
-    &__actions,
-    &__skeleton-metrics,
-    &__skeleton-actions {
+    &__actions {
       grid-template-columns: 1fr;
-    }
-
-    &__skeleton {
-      gap: 14px;
-    }
-
-    &__skeleton-metrics,
-    &__skeleton-actions {
-      gap: 12px;
-    }
-
-    &__skeleton-metrics .el-skeleton__item {
-      height: 124px;
-    }
-
-    &__skeleton-table {
-      height: 220px;
     }
 
     &__banner {

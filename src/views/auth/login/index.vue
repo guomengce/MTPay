@@ -31,16 +31,15 @@
 import { ElMessage } from 'element-plus';
 import { ref, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import * as authApi from '@/api/modules/auth';
 import { completeLogin } from '@/utils/completeLogin';
-import { requiresTwoFactor, beginLoginChallenge, safeLoginRedirect } from '@/utils/loginChallenge';
+import { requiresTwoFactor, beginLoginChallenge } from '@/utils/loginChallenge';
 import BrandPanel from './components/BrandPanel.vue';
 import FormCard from './components/FormCard.vue';
 import AuthPageHeader from '@/components/common/AuthPageHeader.vue';
 
-const route = useRoute();
 const router = useRouter();
 let active = true;
 onBeforeUnmount(() => { active = false; });
@@ -54,12 +53,12 @@ async function handleSubmit(payload: { email: string; password: string }) {
     const result = await authApi.login(payload);
     if (!active) return;
     if (requiresTwoFactor(result)) {
-      beginLoginChallenge(result, route.query.redirect);
+      beginLoginChallenge(result, '/dashboard');
       await router.replace({ name: 'TwoFactor' });
       return;
     }
     completeLogin(result);
-    await router.replace(safeLoginRedirect(route.query.redirect));
+    await router.replace('/dashboard');
   } catch (error) {
     if (error instanceof Error && /^Invalid login (response|challenge)$/.test(error.message)) ElMessage.error(t('common.messages.requestFailed'));
   } finally {
@@ -77,6 +76,8 @@ function handleContact() {
 </script>
 
 <style scoped lang="scss">
+@use "@/styles/auth-layout.scss" as authLayout;
+
 .login-page {
   position: relative;
   display: flex;
@@ -216,4 +217,7 @@ function handleContact() {
     }
   }
 }
+
+.login-page { @include authLayout.mobile-page; }
+.login-page__form { @include authLayout.mobile-form-region; }
 </style>

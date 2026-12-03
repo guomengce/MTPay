@@ -105,7 +105,7 @@ const cardItems = computed<ResponsiveCardItem[]>(() => props.list.map((row) => (
   ],
   actions: [{ key: 'detail', label: t('common.actions.details'), icon: View, type: 'primary', plain: true }],
 })));
-function statusLabel(row: FiatOrder) { return statusOptions.value.find((item) => item.value === row.status)?.label || row.status_name; }
+function statusLabel(row: FiatOrder) { return statusOptions.value.find((item) => item.value === row.status)?.label || t('account.unknownStatus'); }
 function statusType(status: FiatDepositStatus) { return status === 1 ? 'success' : status === 2 ? 'danger' : 'warning'; }
 function reset() { emit('reset'); emit('refresh'); }
 function handleCardAction(actionKey: string, itemKey: string) { if (actionKey === 'detail') emit('detail', Number(itemKey)); }

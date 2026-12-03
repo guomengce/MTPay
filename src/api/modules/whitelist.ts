@@ -1,3 +1,4 @@
+import type {ActorSnapshot} from './actor';
 /**
  * 代理端白名单模块
  * 字段与状态枚举以《接口文档参数-代理端.md》第 5.9 节和 7.7 节为准。
@@ -42,13 +43,14 @@ export interface WhitelistReviewRecord {
   actor_type_name: string;
   actor_id: number | null;
   actor_name: string | null;
+  actor_snapshot?:ActorSnapshot|null;
   message: string | null;
   files: WhitelistFile[];
   created_at: string | null;
 }
 
 /** 列表公共字段。 */
-export interface WhitelistItem {
+export interface WhitelistItem { submitted_by?:ActorSnapshot|null;
   id: number;
   whitelist_no: string;
   user: WhitelistUser;

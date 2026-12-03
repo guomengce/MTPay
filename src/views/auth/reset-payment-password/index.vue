@@ -43,7 +43,9 @@ async function success() {
   if (auth.isLoggedIn) await Promise.allSettled([fetchProfile(), getPaymentPasswordStatus()]);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/auth-layout.scss" as authLayout;
+
 .payment-reset {
   min-height: 100vh;
   display: grid;
@@ -122,4 +124,8 @@ h1 {
     padding: 22px;
   }
 }
+
+.payment-reset { @include authLayout.mobile-page; }
+.payment-reset > section { @include authLayout.mobile-card; }
+@include mobile { .payment-reset { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 </style>

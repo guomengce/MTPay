@@ -15,14 +15,16 @@ import type {
 /** 模块外的状态映射，便于组件按 status 取 label / type。 */
 export const WITHDRAWAL_STATUS_MAP = {
   0: { type: 'warning' as const, effect: 'pending' as const },
-  1: { type: 'warning' as const, effect: undefined },
+  1: { type: 'warning' as const, effect: 'pending' as const },
   2: { type: 'primary' as const, effect: undefined },
   3: { type: 'success' as const, effect: undefined },
   4: { type: 'danger' as const, effect: undefined },
   5: { type: 'danger' as const, effect: undefined },
+  7: { type: 'warning' as const, effect: 'pending' as const },
+  8: { type: 'danger' as const, effect: undefined },
 } as const;
 
-export type WithdrawalStatus = 0 | 1 | 2 | 3 | 4 | 5;
+export type WithdrawalStatus = 0 | 1 | 2 | 3 | 4 | 5 | 7 | 8;
 
 export function useWithdrawalList() {
   const loading = ref(false);

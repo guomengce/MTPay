@@ -10,9 +10,41 @@ import { ElMessage } from 'element-plus';
 import { useAuthStore } from '@/stores/modules/auth';
 import * as api from '@/api/modules/withdrawal';
 
-export function useWithdrawalSecurity(options: {
+type SecurityOptions = {
   refresh: () => Promise<unknown>;
   completed: (order: api.WithdrawalOrderDetail) => Promise<void>;
+  setupRequired?: (message: string) => void;
+};
+
+export function useWithdrawalSecurity(options: SecurityOptions) {
+  return useWithdrawalSecurityFlow(options, {
+    snapshot: (draft: api.WithdrawalDraft) => ({ ...draft, file_ids: [...draft.file_ids] }),
+    create: api.createWithdrawalSecurityChallenge,
+    sendEmail: api.sendWithdrawalEmailCode,
+    verifyEmail: api.verifyWithdrawalEmailCode,
+    verifyTwoFactor: api.verifyWithdrawalTwoFactor,
+    cancel: api.cancelWithdrawalSecurityChallenge,
+    submit: api.submitWithdrawal,
+  });
+}
+
+export function useTeamWithdrawalSecurity(options: SecurityOptions) {
+  return useWithdrawalSecurityFlow(options, {
+    ...api.teamWithdrawalSecurity,
+    snapshot: ({ id }: { id: number }) => ({ id }),
+  });
+}
+
+type ChallengePayload<T> = T & { security_challenge: string };
+
+function useWithdrawalSecurityFlow<T extends object>(options: SecurityOptions, endpoints: {
+  snapshot: (draft: T) => T;
+  create: (draft: T) => Promise<api.WithdrawalSecurityChallenge>;
+  sendEmail: (payload: ChallengePayload<T>) => Promise<{ expires_in: number }>;
+  verifyEmail: (payload: ChallengePayload<T> & { email_code: string }) => Promise<{ email_verified: boolean }>;
+  verifyTwoFactor: (payload: ChallengePayload<T> & { code: string }) => Promise<{ two_factor_verified: boolean }>;
+  cancel: (challenge: string) => Promise<[]>;
+  submit: (payload: ChallengePayload<T> & { payment_password: string }) => Promise<api.WithdrawalOrderDetail>;
 }) {
   const { t } = useI18n();
   const auth = useAuthStore();
@@ -30,7 +62,7 @@ export function useWithdrawalSecurity(options: {
   const ready = computed(
     () => emailVerified.value && twoFactorVerified.value && !expired.value && !uncertain.value,
   );
-  let payload: api.SubmitWithdrawalPayload | null = null;
+  let payload: ChallengePayload<T> | null = null;
   let expiresAt = 0;
   let resendAt = 0;
   let emailExpiresAt = 0;
@@ -63,31 +95,31 @@ export function useWithdrawalSecurity(options: {
     }
   }
   async function cancelChallenge(value: string) {
-    await api.cancelWithdrawalSecurityChallenge(value);
+    await endpoints.cancel(value);
   }
-  async function begin(draft: api.WithdrawalDraft) {
+  async function begin(draft: T) {
     if (locked.value || !current()) return;
     reset();
     busy.value = true;
     const version = generation;
-    // Copy arrays too: later form mutations must never change this challenge's draft.
-    const snapshot = { ...draft, file_ids: [...draft.file_ids] };
+    const snapshot = endpoints.snapshot(draft);
     try {
       const status = await getPaymentPasswordStatus();
       if (!current() || version !== generation) return;
       if (!status.two_factor_enabled || !status.has_payment_password || status.locked_until) {
-        await options.refresh();
-        throw Error(
+        const message =
           status.locked_until
             ? t('paymentPassword.locked', { time: status.locked_until })
             : t(
                 status.two_factor_enabled
                   ? 'paymentPassword.required'
                   : 'paymentPassword.twoFactorRequired',
-              ),
-        );
+              );
+        if (!status.locked_until) options.setupRequired?.(message);
+        await options.refresh();
+        throw Error(message);
       }
-      const challenge = await api.createWithdrawalSecurityChallenge(snapshot);
+      const challenge = await endpoints.create(snapshot);
       if (!current() || version !== generation) {
         if (auth.userInfo?.id === owner && auth.token)
           await cancelChallenge(challenge.security_challenge);
@@ -112,17 +144,18 @@ export function useWithdrawalSecurity(options: {
       tick();
       timer = setInterval(tick, 1000);
     } catch (failure) {
-      if (current())
+      if (current() && version === generation)
         error.value = failure instanceof Error ? failure.message : t('withdrawalSecurity.failed');
     } finally {
       if (active) busy.value = false;
     }
   }
   function requestPayload() {
-    return { ...payload!, file_ids: [...payload!.file_ids] };
+    return { ...payload! };
   }
   async function run(action: () => Promise<void>) {
     if (busy.value || !payload || !current() || uncertain.value) return;
+    const version = generation;
     tick();
     if (expired.value) return;
     busy.value = true;
@@ -130,7 +163,7 @@ export function useWithdrawalSecurity(options: {
     try {
       await action();
     } catch (failure) {
-      if (!current()) return;
+      if (!current() || version !== generation) return;
       error.value = failure instanceof Error ? failure.message : t('withdrawalSecurity.failed');
     } finally {
       if (active) busy.value = false;
@@ -142,7 +175,7 @@ export function useWithdrawalSecurity(options: {
     await run(async () => {
       sendingEmail.value = true;
       let result: { expires_in: number };
-      try { result = await api.sendWithdrawalEmailCode(requestPayload()); }
+      try { result = await endpoints.sendEmail(requestPayload()); }
       finally { sendingEmail.value = false; }
       if (!current() || version !== generation) return;
       const expiresIn = Number(result.expires_in);
@@ -167,8 +200,8 @@ export function useWithdrawalSecurity(options: {
     await run(async () => {
       const result =
         kind === 'email'
-          ? await api.verifyWithdrawalEmailCode({ ...requestPayload(), email_code: code })
-          : await api.verifyWithdrawalTwoFactor({ ...requestPayload(), code });
+          ? await endpoints.verifyEmail({ ...requestPayload(), email_code: code })
+          : await endpoints.verifyTwoFactor({ ...requestPayload(), code });
       if (!current() || version !== generation) return;
       if (kind === 'email' && 'email_verified' in result && result.email_verified === true)
         emailVerified.value = true;
@@ -195,7 +228,7 @@ export function useWithdrawalSecurity(options: {
     await run(async () => {
       let order: api.WithdrawalOrderDetail;
       try {
-        order = await api.submitWithdrawal({
+        order = await endpoints.submit({
           ...requestPayload(),
           payment_password: paymentPassword,
         });

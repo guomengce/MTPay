@@ -49,54 +49,9 @@ export interface RateItem {
   mark: string;
 }
 
-function splitTime(value: string | null) {
-  if (!value) return { date: '—', time: '—' };
-  const [datePart = '', timePart = ''] = value.split(' ');
-  const [, month = '', day = ''] = datePart.split('-');
-  return { date: `${month}/${day}`, time: timePart };
-}
-
-function recentTransaction(row: TransactionItem): RecentTransactionItem {
-  const { date, time } = splitTime(row.submitted_at);
-  let content = '';
-  if (row.business_type === 'deposit') {
-    content = [row.currency_code, row.network_code].filter(Boolean).join(' · ');
-  } else if (row.business_type === 'exchange') {
-    content = `${row.currency_code} → ${row.target_currency_code}`;
-  } else {
-    content = [row.payer_name, row.payee_name].filter(Boolean).join(' → ');
-  }
-
-  const group = row.status_group;
-  const statusBadge: StatusBadgeType =
-    group === 'completed'
-      ? 'success'
-      : group === 'rejected'
-        ? 'danger'
-        : group === 'failed'
-          ? 'gray'
-          : group === 'processing'
-            ? 'primary'
-            : 'warning';
-
-  return {
-    key: row.transaction_key,
-    date,
-    time,
-    type: row.business_name,
-    typeTone: row.business_type,
-    id: row.order_no,
-    content,
-    amount: `${formatMoney(row.amount)} ${row.currency_code}`,
-    amountTone: row.business_type === 'withdrawal' ? 'minus' : 'neutral',
-    status: row.status_name,
-    statusBadge,
-  };
-}
-
 export function useDashboard() {
   const { locale, t } = useI18n();
-  const loading = ref(false);
+  const loading = ref(true);
   const overview = ref<AssetOverview | null>(null);
 
   async function loadOverview() {

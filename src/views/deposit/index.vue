@@ -3,7 +3,7 @@
     <AdminHero :title="t('deposit.title')" icon="ri-wallet-3-line" />
 
     <section class="deposit-page__grid">
-      <DepositChannels
+      <DepositChannels v-if="can('deposit.address')"
         v-loading="channelLoading"
         :channels="channels"
         :channels-loading="channelLoading"
@@ -28,6 +28,8 @@
 </template>
 
 <script setup lang="ts">
+import {usePermission} from '@/composables/usePermission';
+const {can}=usePermission();
 /**
  * 入金页面
  * - 展示自动入金通道及记录，仅使用查询接口；

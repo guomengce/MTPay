@@ -121,7 +121,7 @@
                 vt('上一步')
               }}</el-button> -->
               <el-button
-                v-if="step === 7"
+                v-if="can('kyc.submit') && step === 7"
                 type="primary"
                 :loading="activeAction === 'submit'"
                 :disabled="checking"
@@ -129,7 +129,7 @@
                 >{{ vt('提交认证申请') }}</el-button
               >
               <el-button
-                v-else
+                v-if="can('kyc.edit') && step !== 7"
                 type="primary"
                 :loading="activeAction === 'next'"
                 :disabled="checking"
@@ -137,6 +137,7 @@
                 >{{ vt(step === 1 ? '开始认证' : '下一步') }}</el-button
               >
               <el-button
+                v-if="can('kyc.edit')"
                 :loading="activeAction === 'save'"
                 :disabled="checking"
                 @click="saveDraft"
@@ -161,6 +162,8 @@
 </template>
 
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 import { useVerifyText } from './useVerifyText';
 // 页面只管理各步数据和步骤切换；字段、选项及校验在对应步骤组件内。
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';

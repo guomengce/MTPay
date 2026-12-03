@@ -1,6 +1,8 @@
 <template>
   <AgentDialog
     :model-value="modelValue"
+    class="whitelist-supplement-dialog"
+    modal-class="whitelist-supplement-overlay"
     :title="t('whitelist.supplementTitle')"
     :icon="UploadFilled"
     width="min(560px, calc(100vw - 24px))"
@@ -145,6 +147,15 @@ watch(
 </script>
 
 <style scoped lang="scss">
+:global(.whitelist-supplement-dialog .el-dialog__body) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .supplement-dialog {
   &__requirement {
     margin-bottom: 18px;
@@ -159,6 +170,7 @@ watch(
       font-weight: 700;
     }
     p {
+      overflow-wrap: anywhere;
       margin: 6px 0 0;
       color: #263b55;
       font-size: 13px;
@@ -185,14 +197,35 @@ watch(
 }
 
 @include mobile {
+  :global(.whitelist-supplement-overlay) {
+    top: var(--app-viewport-top, 0px);
+    bottom: auto;
+    height: var(--app-viewport-height, 100dvh);
+  }
+  :global(.whitelist-supplement-overlay .el-overlay-dialog) {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+  :global(.whitelist-supplement-dialog) {
+    max-height: calc(var(--app-viewport-height, 100dvh) - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: 0 auto;
+  }
   .supplement-dialog {
     &__footer {
+      width: 100%;
+      min-width: 0;
       align-items: stretch;
-      flex-direction: column;
     }
     &__footer > div {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      min-width: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    &__footer :deep(.el-button) {
+      min-width: 0;
+      margin: 0;
     }
   }
 }

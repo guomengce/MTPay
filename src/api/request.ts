@@ -1,3 +1,4 @@
+import { usePermission, routeModule } from '@/composables/usePermission';
 import { loginDestination } from '@/utils/loginDestination';
 /**
  * 全局 axios 实例
@@ -5,11 +6,7 @@ import { loginDestination } from '@/utils/loginDestination';
  * - 请求拦截器：注入 token、统一 header
  * - 响应拦截器：拆包 data、统一错误处理、401 跳转登录
  */
-import axios, {
-  AxiosError,
-  type AxiosResponse,
-  type InternalAxiosRequestConfig,
-} from 'axios';
+import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { ElMessage } from 'element-plus';
 
 import { appConfig } from '@/config';
@@ -58,7 +55,11 @@ const request = axios.create({
 /** 仅凭证失效才清理登录态；兼容 HTTP 401 与后端业务失效状态。 */
 const AUTH_EXPIRED_STATUSES = new Set([401, 50013, 50015, 50039]);
 const PUBLIC_AUTH_PATHS = new Set([
-  '/api/getPubKey', '/web/verifyTwoFactorLogin',
+  '/web/getTeamInvitation',
+  '/web/sendTeamInvitationCode',
+  '/web/acceptTeamInvitation',
+  '/api/getPubKey',
+  '/web/verifyTwoFactorLogin',
   '/web/agentLogin',
   '/web/activateAgent',
   '/web/forgotAgentPassword',
@@ -106,14 +107,15 @@ request.interceptors.response.use(
     if (businessStatus === 200) {
       return payload.data as unknown as AxiosResponse;
     }
-    if (
-      AUTH_EXPIRED_STATUSES.has(businessStatus) &&
-      !isPublicAuthRequest(response.config.url)
-    ) {
+    if (AUTH_EXPIRED_STATUSES.has(businessStatus) && !isPublicAuthRequest(response.config.url)) {
       await handleSessionExpired();
       return Promise.reject(new Error(payload.message || 'Unauthorized'));
     }
-    if (businessStatus === 50012 && response.config.url !== '/web/getAgentProfile') {
+    if (
+      businessStatus === 50012 &&
+      response.config.url !== '/web/getAgentProfile' &&
+      !isPublicAuthRequest(response.config.url)
+    ) {
       await handlePermissionChanged();
       return Promise.reject(new Error(payload.message || i18n.global.t('ui.permissionDenied')));
     }
@@ -126,9 +128,14 @@ request.interceptors.response.use(
     logRequestError(error);
     const status = error.response?.status;
     const businessStatus = Number(error.response?.data?.status);
-    const message = error.response?.data?.message || error.message || i18n.global.t('ui.requestFailed');
+    const message =
+      error.response?.data?.message || error.message || i18n.global.t('ui.requestFailed');
 
-    if (businessStatus === 50012 && !isPublicAuthRequest(error.config?.url)) {
+    if (
+      (businessStatus === 50012 || status === 403) &&
+      error.config?.url !== '/web/getAgentProfile' &&
+      !isPublicAuthRequest(error.config?.url)
+    ) {
       await handlePermissionChanged();
       return Promise.reject(error);
     }
@@ -148,15 +155,19 @@ request.interceptors.response.use(
 /** 保留接口原始错误，便于区分前端超时、HTTP 错误和传输中断。 */
 function logRequestError(error: AxiosError<ApiEnvelope<unknown>>) {
   if (/PaymentPassword|Withdrawal/.test(error.config?.url || '')) return;
-  console.error('[API request failed]', {
-    method: error.config?.method?.toUpperCase(),
-    url: error.config?.url,
-    timeout: error.config?.timeout,
-    code: error.code,
-    httpStatus: error.response?.status,
-    message: error.message,
-    response: error.response?.data,
-  }, error);
+  console.error(
+    '[API request failed]',
+    {
+      method: error.config?.method?.toUpperCase(),
+      url: error.config?.url,
+      timeout: error.config?.timeout,
+      code: error.code,
+      httpStatus: error.response?.status,
+      message: error.message,
+      response: error.response?.data,
+    },
+    error,
+  );
 }
 
 function isPublicAuthRequest(url?: string) {
@@ -180,13 +191,38 @@ async function handleSessionExpired() {
 }
 
 async function handlePermissionChanged() {
-  if (!permissionRefreshPromise) permissionRefreshPromise = (async()=>{
-    const authStore=useAuthStore();
-    const { fetchAgentProfile } = await import('@/api/modules/auth');
-    const result=await fetchAgentProfile();
-    authStore.setUserInfo({id:String(result.id),name:result.company_name,role:'agent',agentCode:result.agent_code,companyName:result.company_name,email:result.email,phone:result.phone,status:result.status,statusName:result.status_name,activatedAt:result.activated_at,lastLoginAt:result.last_login_at,cryptoEnabled:Boolean(result.crypto_enabled)});
-    if(router.currentRoute.value.meta?.cryptoOnly&&!authStore.cryptoEnabled)await router.replace('/dashboard');
-  })().finally(()=>{permissionRefreshPromise=null});
+  if (!permissionRefreshPromise)
+    permissionRefreshPromise = (async () => {
+      const authStore = useAuthStore();
+      const { fetchAgentProfile } = await import('@/api/modules/auth');
+      const result = await fetchAgentProfile();
+      authStore.setUserInfo({
+        id: String(result.account_id ?? result.id),
+        name: result.is_owner === false ? (result.member_name?.trim() || result.email) : result.company_name,
+        role: 'agent',
+        agentCode: result.agent_code,
+        companyName: result.company_name,
+        email: result.email,
+        phone: result.phone,
+        status: result.status,
+        statusName: result.status_name,
+        activatedAt: result.activated_at,
+        lastLoginAt: result.last_login_at,
+        isOwner: result.is_owner,
+        accountId: result.account_id,
+        agentId: result.agent_id,
+        memberName: result.member_name,
+        teamRole: result.role,
+        menus: result.menus,
+        actions: result.actions,
+        businessAvailable: result.business_available,
+        cryptoEnabled: Boolean(result.crypto_enabled),
+      });
+      if (!usePermission().canAccess(routeModule(router.currentRoute.value.path)))
+        await router.replace('/dashboard');
+    })().finally(() => {
+      permissionRefreshPromise = null;
+    });
   await permissionRefreshPromise;
 }
 

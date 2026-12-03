@@ -1,4 +1,12 @@
 export default {
+ teamWithdrawal: {"rejectionReason":"團隊駁回理由","pending":"待團隊審批","rejected":"團隊駁回","review":"團隊審批","approve":"通過","reject":"駁回","reason":"駁回原因","reasonRequired":"請輸入駁回原因（最多500字）","approveHint":"確認通過這筆出金申請的團隊審批嗎？","approved":"已通過團隊審批，已送平台審核","rejectSuccess":"已駁回，金額和手續費已解凍","submitted":"已提交，等待團隊審批，金額和手續費已凍結","platformSubmittedAt":"團隊審核時間","cancel":"取消","confirm":"確認"},
+ teamTwoFactor: {"enabled":"已開啟","disabled":"未開啟","disable":"關閉 2FA","confirm":"確定關閉成員「{name}」的雙重認證？關閉後，該成員需要重新綁定認證器才能恢復雙重認證。","success":"成員雙重認證已關閉"},
+ invitationFeedback: {"invalid":"邀請連結無效","loading":"正在載入邀請資訊","expired":"邀請已過期，請聯絡主帳號重發","revoked":"邀請已撤銷","accepted":"邀請已接受，請前往登入","pending":"目前無法接受此邀請","failed":"無法載入邀請資訊，連結可能已失效，請重試或聯絡邀請人","registered":"註冊成功，請登入","retry":"重試","sent":"驗證碼已發送，有效期 {minutes} 分鐘"},
+ permissionManagement: {"title":"團隊管理","team":"團隊成員","role":"角色管理","module":"管理模組","members":"團隊成員","roles":"角色列表","invite":"邀請用戶","addRole":"新增角色","editRole":"編輯角色","viewRole":"查看角色","changeRole":"更換角色","name":"姓名","email":"電郵","roleField":"角色","selectRole":"請選擇角色","cancel":"取消","save":"儲存","close":"關閉","sendInvite":"發送邀請","roleName":"角色名稱","description":"角色描述","memberCount":"關聯成員","createdAt":"建立時間","actions":"操作","edit":"編輯","delete":"刪除","emptyRoles":"暫無角色，請調整查詢條件或新增","empty":"暫無資料","rolePlaceholder":"請輸入角色名稱","search":"查詢","reset":"重設","keyword":"搜尋姓名或電郵","keywordLabel":"姓名或電郵","all":"全部狀態","memberStatus":"成員狀態","active":"正常","paused":"已停用","pending":"待接受","expired":"已過期","revoked":"已撤銷","status":"狀態","invitedAt":"邀請時間","joinedAt":"加入時間","disable":"停用","enable":"啟用","remove":"移除成員","resend":"重發邀請","revoke":"撤銷邀請","sent":"邀請郵件已發送","mailFailed":"邀請已儲存，但郵件發送失敗，請於列表重發","invalidMember":"請填寫姓名、有效電郵並選擇角色","updated":"角色已更新","removeConfirm":"移除後成員將失去存取資格，再次邀請需重新註冊。確認移除？","confirmMessage":"確認執行此操作？","confirmTitle":"操作確認","invalidRole":"請填寫角色名稱並選擇至少一個模組","saved":"儲存成功","deleteTitle":"刪除確認","catalogError":"權限目錄回傳格式需核對，暫時無法配置角色","total":"共 {count} 項","deleteConfirm":"確定刪除角色「{name}」？"},
+ permissionCatalog: {"title":"權限配置","selected":"已選擇 {count} 項","selectAll":"全選全部權限","selectModule":"全選本模組","enabled":"已啟用","disabled":"未啟用","allow":"允許訪問 {module}","readonly":"此模組僅提供查看權限","navigation":"權限模組","modules":{"deposit":"數字貨幣入金","exchange":"兌換","whitelist":"白名單管理","withdrawal":"法幣出金","kyc":"企業認證","records":"交易記錄"},"actions":{"deposit_address":"取得入金地址","exchange_submit":"提交兌換","whitelist_create":"新增白名單","whitelist_edit":"修改白名單","whitelist_delete":"刪除白名單","whitelist_supplement":"提交補件","withdrawal_approve":"審批團隊出金","withdrawal_submit":"提交出金","withdrawal_supplement":"提交補件","kyc_edit":"填寫及修改","kyc_submit":"正式提交"}},
+ forbiddenPage: {"label":"存取受限","title":"暫無存取權限","hint":"如需存取，請聯絡主帳號為你分配相應權限。","home":"返回首頁","footer":"安全存取保護"},
+ invite: {
+ companyLabel: '所屬代理', roleLabel: '分配角色',"title":"受邀註冊","email":"電郵","emailPlaceholder":"請輸入電郵","emailInvalid":"請輸入有效的電郵地址","code":"驗證碼","codePlaceholder":"請輸入電郵驗證碼","codeInvalid":"請輸入6位數字驗證碼","sendCode":"取得驗證碼","register":"註冊帳戶","unavailable":"邀請註冊介面暫未接入，請稍後再試"},
   verify: {
     title: 'KYC認證',
     entryText: '{status}，請完成KYC認證後使用入金、兌換及出金。',
@@ -270,8 +278,9 @@ export default {
     },
   },
   country: { placeholder: '請選擇國家／地區' },
-  identity: { payer: '付款人', payee: '收款人', company: '公司', individual: '個人' },
+  identity: { payer: '付款人', payee: '收款人', company: '公司', individual: '個人', submittedBy: '提交人：{name}' },
   menu: {
+    permissions: '團隊管理',
     fiatDeposit: '法幣入金',
     fiatDepositDetail: '法幣入金詳情',
     platform: '系統平台',
@@ -375,6 +384,8 @@ export default {
     helpMessage: '請聯絡平台客服重設雙重認證',
   },
   dashboard: {
+    businessUnavailable: '您獲授權的業務目前暫時無法使用',
+    businessUnavailableHint: '請聯絡主帳號確認業務開關及角色權限。',
     currentRatio: '當前比例',
     availableBalance: '{currency} 可用餘額',
     frozenBalance: '凍結 {amount} {currency}',
@@ -877,6 +888,12 @@ export default {
     title: '帳戶與安全',
     enterpriseAgent: '企業代理帳戶',
     loading: '資料載入中',
+    agentStatus: {
+      pendingActivation: '待啟用',
+      active: '正常',
+      suspended: '暫停',
+      disabled: '停用',
+    },
     unknownStatus: '未知狀態',
     accountInfo: '帳戶資料',
     managedBy: '資料由 MTPay 管理端維護',
@@ -914,3 +931,4 @@ export default {
     dialogSubtitle: '設定一個僅用於 MTPay 的高強度密碼',
   },
 };
+

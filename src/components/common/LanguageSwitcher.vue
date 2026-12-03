@@ -36,5 +36,4 @@ function changeLocale(value: AppLocale) { localeStore.setLocale(value); }
 <style scoped lang="scss">
 .language-switcher { display: inline-flex; height: 36px; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 8px; color: var(--portal-text); background: transparent; cursor: pointer; font-size: 13px; }
 .language-switcher:hover { background: rgb(16 170 164 / 8%); }
-@include mobile { .language-switcher span { display: none; } }
 </style>

@@ -47,7 +47,7 @@ test('verification preserves leading zero and creates a session only after succe
  f.flow.code.value='012345';await f.flow.submit();
  assert.deepEqual(payload,{login_challenge:'a'.repeat(64),code:'012345'});
  assert.equal(f.sessions.length,1);assert.equal(f.sessions[0].token,'valid');
- assert.deepEqual(f.routes,['/records']);assert.equal(f.state.getLoginChallenge(),null);
+ assert.deepEqual(f.routes,['/dashboard']);assert.equal(f.state.getLoginChallenge(),null);
  f.unmount();
 });
 test('double submit and response after leaving cannot create a session',async()=>{
@@ -94,7 +94,7 @@ test('password UI branches into 2FA without saving session; normal login still c
  if(!web) {vm.form.email='test@example.com';vm.form.password='test-password';}
  await vm.handleSubmit({email:'test@example.com',password:'test-password'});
  assert.equal(sessions.length,challenge?0:1);
- assert.deepEqual(routes,challenge?[{name:'TwoFactor'}]:['/records']);
+ assert.deepEqual(routes,challenge?[{name:'TwoFactor'}]:['/dashboard']);
  assert.equal(Boolean(state.getLoginChallenge()),challenge);
  }
 });

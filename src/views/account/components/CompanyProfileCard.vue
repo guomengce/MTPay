@@ -9,7 +9,7 @@
         </div>
       </div>
       <StatusBadge
-        :label="profile?.status_name || t('account.unknownStatus')"
+        :label="statusLabel"
         :type="profile?.status === 1 ? 'success' : 'warning'"
       />
     </header>
@@ -36,6 +36,12 @@ import StatusBadge from '@/components/admin/StatusBadge.vue';
 
 const props = defineProps<{ profile: AgentProfile | null }>();
 const { t } = useI18n();
+
+const statusKeys = ['pendingActivation', 'active', 'suspended', 'disabled'];
+const statusLabel = computed(() => {
+  const key = props.profile ? statusKeys[props.profile.status] : undefined;
+  return t(key ? 'account.agentStatus.' + key : 'account.unknownStatus');
+});
 
 const companyInitial = computed(() => props.profile?.company_name?.trim().charAt(0).toUpperCase() || 'M');
 const details = computed(() => [

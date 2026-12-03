@@ -1,3 +1,4 @@
+import type {ActorSnapshot} from './actor';
 /**
  * 代理端数字货币入金模块
  * - 自动入金：仅查询通道、入金列表和详情，不再手动提交入金；
@@ -63,6 +64,7 @@ export interface DepositOrder {
 
 /** 入金详情响应。 */
 export interface DepositOrderDetail extends DepositOrder {
+  submitted_by?: ActorSnapshot | null;
   review?: {
     admin_id: number | null;
     admin_name: string | null;

@@ -95,3 +95,15 @@
   }
   .filter-bar .filter-actions, .filter-bar__actions { grid-column: 1 / -1; width: 100%; }
 }
+
+.filter-bar > .filter-actions.filter-actions--compact {
+  min-width: max-content;
+
+  .el-button {
+    width: auto;
+    min-width: 64px;
+    height: 34px;
+    min-height: 34px;
+    padding-inline: 13px;
+  }
+}

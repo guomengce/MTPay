@@ -17,7 +17,7 @@
           <el-input v-model="form.passwordConfirmation" type="password" show-password maxlength="20" autocomplete="new-password" :placeholder="t('account.confirmPasswordPlaceholder')"><template #prefix><el-icon><CircleCheck /></el-icon></template></el-input>
         </el-form-item>
         <div class="security-card__actions">
-          <el-button type="primary" native-type="submit" :loading="submitting" :icon="Check">{{ t('account.confirmChange') }}</el-button>
+          <el-button type="primary" size="large" native-type="submit" :loading="submitting">{{ t('account.confirmChange') }}</el-button>
         </div>
       </el-form>
     </div>
@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, CircleCheck, Key, Lock } from '@element-plus/icons-vue';
+import { CircleCheck, Key, Lock } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -86,7 +86,8 @@ async function handleSubmit() {
   &__body { padding: 22px 24px 24px; }
   &__body .el-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
   &__body .el-form-item.is-current, &__actions { grid-column: 1 / -1; }
-  &__actions { display: flex; justify-content: flex-end; padding-top: 2px; }
+  &__actions { display: flex; justify-content: center; margin-top: 10px; }
+  &__actions .el-button { min-width: 152px; }
 
   @include mobile {
     &__header, &__body { padding-right: 20px; padding-left: 20px; }

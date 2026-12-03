@@ -2,10 +2,10 @@
   <AgentDialog
     :model-value="modelValue"
     class="whitelist-submit-dialog"
+    modal-class="whitelist-submit-overlay"
     :title="dialogTitle"
     :icon="dialogIcon"
     width="min(880px, calc(100vw - 32px))"
-    top="4vh"
     :close-on-click-modal="false"
     destroy-on-close
     @update:model-value="emit('update:modelValue', $event)"
@@ -551,6 +551,12 @@ defineExpose({ close });
 }
 
 :global(.whitelist-submit-dialog .el-dialog__body) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
 }
 
@@ -560,8 +566,8 @@ defineExpose({ close });
 
 .submit-dialog {
   &__body {
-    max-height: calc(92vh - 174px);
-    overflow-y: auto;
+    width: 100%;
+    min-width: 0;
     padding: 20px 24px 24px;
   }
 
@@ -602,10 +608,13 @@ defineExpose({ close });
 
 .submit-form {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 
   &__row {
     display: grid;
+    min-width: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 18px;
 
@@ -629,8 +638,17 @@ defineExpose({ close });
   }
 
   :deep(.el-date-editor),
-  :deep(.el-input-number) {
+  :deep(.el-input-number),
+  :deep(.el-input),
+  :deep(.el-select),
+  :deep(.el-textarea) {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :deep(.el-form-item__content) {
+    min-width: 0;
   }
 
   :deep(.el-form-item) {
@@ -675,6 +693,7 @@ defineExpose({ close });
 }
 
 .form-section {
+  min-width: 0;
   padding: 20px 20px 2px;
   border: 1px solid #e0e8f0;
   border-radius: 17px;
@@ -826,9 +845,21 @@ defineExpose({ close });
 }
 
 @include mobile {
+  :global(.whitelist-submit-overlay) {
+    top: var(--app-viewport-top, 0px);
+    bottom: auto;
+    height: var(--app-viewport-height, 100dvh);
+  }
+
+  :global(.whitelist-submit-overlay .el-overlay-dialog) {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+
   :global(.whitelist-submit-dialog) {
     width: calc(100vw - 20px) !important;
-    margin-top: 10px;
+    max-height: calc(var(--app-viewport-height, 100dvh) - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: 0 auto;
     border-radius: 16px;
   }
 
@@ -845,14 +876,22 @@ defineExpose({ close });
     }
 
     &__body {
-      max-height: calc(100vh - 160px);
       padding: 14px;
     }
 
     &__footer {
+      width: 100%;
+      min-width: 0;
       align-items: stretch;
-      flex-direction: column;
+      flex-direction: row;
+      gap: 12px;
       padding: 14px 16px;
+
+      :deep(.el-button) {
+        min-width: 0;
+        flex: 1 1 0;
+        margin: 0;
+      }
     }
   }
 
@@ -862,7 +901,7 @@ defineExpose({ close });
 
   .submit-form__row,
   .submit-form__row--three {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
@@ -874,7 +913,7 @@ defineExpose({ close });
   .proof-files-tip {
     ol,
     ul {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

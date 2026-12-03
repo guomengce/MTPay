@@ -1,3 +1,4 @@
+import { usePermission } from '@/composables/usePermission';
 /**
  * 入金通道 Composable
  * - 加载当前代理可用的入金通道（含币种、网络、收款地址）；
@@ -17,6 +18,10 @@ export function useDepositChannel() {
 
   /** 重新拉取当前代理的全部入金通道，覆盖本地缓存。 */
   async function loadChannels() {
+    if (!usePermission().can('deposit.address')) {
+      channels.value = [];
+      return;
+    }
     loading.value = true;
     try {
       channels.value = await depositApi.fetchDepositChannels();

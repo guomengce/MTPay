@@ -1,3 +1,4 @@
+import type {ActorSnapshot} from './actor';
 /**
  * 代理端数字货币兑换 USD 模块
  * 字段与状态枚举以 `接口文档参数-代理端.md` 第 5.6 节和 7.4 节为准。
@@ -28,7 +29,7 @@ export interface ExchangeEffectiveRate {
 }
 
 /** 兑换订单公共字段。 */
-export interface ExchangeOrder {
+export interface ExchangeOrder { submitted_by?:ActorSnapshot|null;
   id: number;
   order_no: string;
   user: { id: number; agent_code: string; company_name: string; email: string };

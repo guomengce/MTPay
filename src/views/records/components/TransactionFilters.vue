@@ -14,7 +14,7 @@
       value-format="YYYY-MM-DD"
       unlink-panels
     />
-    <div class="filter-actions">
+    <div class="filter-actions filter-actions--compact">
       <el-button type="primary" :loading="loading" @click="emit('search')">{{ t('common.actions.search') }}</el-button><el-button @click="emit('reset')">{{ t('common.actions.reset') }}</el-button>
     </div>
   </div>
@@ -70,16 +70,5 @@ const dateRange = computed<string[]>({
     min-width: 0;
   }
 
-  .filter-actions {
-    min-width: max-content;
-
-    :deep(.el-button) {
-      width: auto;
-      min-width: 64px;
-      height: 34px;
-      min-height: 34px;
-      padding-inline: 13px;
-    }
-  }
 }
 </style>

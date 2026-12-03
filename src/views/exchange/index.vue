@@ -1,12 +1,10 @@
 <template>
   <main class="exchange-page">
-    <AdminHero
-      :title="t('exchange.title')"
-      icon="ri-exchange-dollar-line"
-    />
+    <AdminHero :title="t('exchange.title')" icon="ri-exchange-dollar-line" />
 
     <section class="exchange-page__content">
       <ConvertForm
+        v-if="can('exchange.submit')"
         v-loading="configLoading"
         ref="convertFormRef"
         :submitting="submitting"
@@ -32,11 +30,12 @@
         @detail="openDetail"
       />
     </section>
-
   </main>
 </template>
 
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 /**
  * 兑换页面
  * - 通过 useExchangeManagement 串联配置 / 列表 / 表单；

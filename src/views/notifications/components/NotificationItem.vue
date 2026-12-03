@@ -1,5 +1,5 @@
 <template>
-  <button class="notice" :class="[{ unread: !notificationIsRead(item), compact }, item.business_type]" type="button" @click="$emit('open', item)">
+  <button class="notice" :class="[{ unread: !notificationIsRead(item), compact, team: item.event_type?.startsWith('withdrawal_team_') }, item.business_type]" type="button" @click="$emit('open', item)">
     <span class="notice__badge">{{ notificationBadge(item.business_type) }}</span>
     <span class="notice__body">
       <span class="notice__heading"><strong>{{ item.title }}</strong><span v-if="!compact && item.business_type" class="notice__type">{{ item.business_name || t(`notifications.business.${item.business_type}`) }}</span><i v-if="!notificationIsRead(item)" class="notice__dot" :aria-label="t('notifications.unread')" /></span>
@@ -43,7 +43,7 @@ const { t } = useI18n();
   &.compact { grid-template-columns:38px minmax(0,1fr) auto; align-items:start; gap:10px; padding:14px 12px; }
   &.compact &__badge { width:38px; height:38px; }
   &.compact &__heading strong { font-size:13px; }
-  &.compact &__content { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  &.compact:not(.team) &__content { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 }
 @include mobile {
   .notice:not(.compact) { grid-template-columns:40px minmax(0,1fr); gap:10px; padding:16px 12px; }

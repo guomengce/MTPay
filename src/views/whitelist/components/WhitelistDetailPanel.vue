@@ -8,32 +8,43 @@
           <StatusBadge v-bind="statusBadge" />
         </div>
         <div class="whitelist-detail-panel__actions">
-          <el-dropdown trigger="click" @command="handleCommand">
+          <el-dropdown
+            v-if="can('whitelist.edit') || can('whitelist.delete') || can('whitelist.supplement')"
+            trigger="click"
+            @command="handleCommand"
+          >
             <el-button type="primary" plain :icon="MoreFilled">{{
               t('whitelist.actionMenu')
             }}</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="edit" :icon="EditPen">{{
+                <el-dropdown-item v-if="can('whitelist.edit')" command="edit" :icon="EditPen">{{
                   t('whitelist.edit')
                 }}</el-dropdown-item>
                 <el-dropdown-item
-                  v-if="detail.available_actions?.can_supplement_whitelist"
+                  v-if="
+                    can('whitelist.supplement') &&
+                    detail.available_actions?.can_supplement_whitelist
+                  "
                   command="supplement"
                   :icon="Upload"
                   >{{ t('whitelist.supplement') }}</el-dropdown-item
                 >
                 <el-dropdown-item
-                  v-if="detail.status === 2 || detail.status === 4"
+                  v-if="can('whitelist.edit') && (detail.status === 2 || detail.status === 4)"
                   command="toggle"
                   :icon="SwitchButton"
                   >{{
                     t(detail.status === 4 ? 'whitelist.enable' : 'whitelist.disable')
                   }}</el-dropdown-item
                 >
-                <el-dropdown-item command="delete" :icon="Delete" divided>{{
-                  t('whitelist.delete')
-                }}</el-dropdown-item>
+                <el-dropdown-item
+                  v-if="can('whitelist.delete')"
+                  command="delete"
+                  :icon="Delete"
+                  divided
+                  >{{ t('whitelist.delete') }}</el-dropdown-item
+                >
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -53,21 +64,19 @@
           </div>
         </dl>
       </section>
+      <div v-if="detail.submitted_by?.is_owner === false" class="whitelist-submitter"><ActorAttribution :actor="detail.submitted_by" emphasized /></div>
     </template>
     <el-empty v-else-if="!loading" :description="t('whitelist.selectRecord')" :image-size="100" />
   </section>
 </template>
 
 <script setup lang="ts">
+import ActorAttribution from '@/components/detail/ActorAttribution.vue';
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  Delete,
-  EditPen,
-  MoreFilled,
-  SwitchButton,
-  Upload,
-} from '@element-plus/icons-vue';
+import { Delete, EditPen, MoreFilled, SwitchButton, Upload } from '@element-plus/icons-vue';
 import type { WhitelistItem, WhitelistItemDetail } from '@/api/modules/whitelist';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { getCountryLabel } from '@/constants/countries';
@@ -323,8 +332,12 @@ const fields = computed(() => {
   grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
 }
 @media (max-width: $narrow-max) {
-  .whitelist-detail-panel { gap: 16px; }
-  .whitelist-detail-panel__spacer { display: none; }
+  .whitelist-detail-panel {
+    gap: 16px;
+  }
+  .whitelist-detail-panel__spacer {
+    display: none;
+  }
   .whitelist-detail-panel__header {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -349,7 +362,9 @@ const fields = computed(() => {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .whitelist-detail-panel__actions { justify-content: flex-end; }
+  .whitelist-detail-panel__actions {
+    justify-content: flex-end;
+  }
   .whitelist-detail-panel__actions :deep(.el-button) {
     min-height: 36px;
     padding-inline: 10px;
@@ -358,7 +373,9 @@ const fields = computed(() => {
     min-height: 50px;
     padding-inline: 14px;
   }
-  .whitelist-detail-panel__fields { padding-inline: 14px; }
+  .whitelist-detail-panel__fields {
+    padding-inline: 14px;
+  }
   .whitelist-detail-panel__fields > div,
   .whitelist-detail-panel__fields > div.is-wide {
     grid-template-columns: minmax(0, 1fr);
@@ -370,4 +387,9 @@ const fields = computed(() => {
     text-align: left;
   }
 }
+.whitelist-submitter { display: flex; justify-content: flex-end; margin: 0 20px 20px; }
+@include mobile { .whitelist-submitter { margin: 0 12px 12px; } }
+
+.whitelist-submitter { display: flex; justify-content: flex-end; min-width: 0; }
+.whitelist-submitter :deep(.actor-attribution) { width: fit-content; max-width: 100%; }
 </style>

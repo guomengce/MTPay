@@ -24,6 +24,7 @@ const kycRequired = computed(() =>
 .app-main {
   flex: 1;
   min-width: 0;
+  overscroll-behavior: contain;
   min-height: 0;
   overflow: auto;
   padding: 24px;

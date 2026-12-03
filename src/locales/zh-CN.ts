@@ -1,4 +1,12 @@
 export default {
+ teamWithdrawal: {"rejectionReason":"团队驳回理由","pending":"待团队审批","rejected":"团队驳回","review":"团队审批","approve":"通过","reject":"驳回","reason":"驳回原因","reasonRequired":"请输入驳回原因（最多500字）","approveHint":"确认通过这笔出金申请的团队审批吗？","approved":"已通过团队审批，已送平台审核","rejectSuccess":"已驳回，金额和手续费已解冻","submitted":"已提交，等待团队审批，金额和手续费已冻结","platformSubmittedAt":"团队审核时间","cancel":"取消","confirm":"确认"},
+ teamTwoFactor: {"enabled":"已开启","disabled":"未开启","disable":"关闭 2FA","confirm":"确定关闭成员“{name}”的双重认证？关闭后，该成员需要重新绑定认证器才能恢复双重认证。","success":"成员双重认证已关闭"},
+ invitationFeedback: {"invalid":"邀请链接无效","loading":"正在加载邀请信息","expired":"邀请已过期，请联系主账号重发","revoked":"邀请已撤销","accepted":"邀请已接受，请前往登录","pending":"当前邀请不可接受","failed":"无法加载邀请信息，链接可能已失效，请重试或联系邀请人","registered":"注册成功，请登录","retry":"重试","sent":"验证码已发送，有效期 {minutes} 分钟"},
+ permissionManagement: {"title":"团队管理","team":"团队成员","role":"角色管理","module":"管理模块","members":"团队成员","roles":"角色列表","invite":"邀请用户","addRole":"新增角色","editRole":"编辑角色","viewRole":"查看角色","changeRole":"更换角色","name":"姓名","email":"邮箱","roleField":"角色","selectRole":"请选择角色","cancel":"取消","save":"保存","close":"关闭","sendInvite":"发送邀请","roleName":"角色名称","description":"角色描述","memberCount":"关联成员","createdAt":"创建时间","actions":"操作","edit":"编辑","delete":"删除","emptyRoles":"暂无角色，请调整查询条件或新增","empty":"暂无数据","rolePlaceholder":"请输入角色名称","search":"查询","reset":"重置","keyword":"搜索姓名或邮箱","keywordLabel":"姓名或邮箱","all":"全部状态","memberStatus":"成员状态","active":"正常","paused":"已停用","pending":"待接受","expired":"已过期","revoked":"已撤销","status":"状态","invitedAt":"邀请时间","joinedAt":"加入时间","disable":"停用","enable":"启用","remove":"移除成员","resend":"重发邀请","revoke":"撤销邀请","sent":"邀请邮件已发送","mailFailed":"邀请已保存，但邮件发送失败，请在列表中重发","invalidMember":"请填写姓名、有效邮箱并选择角色","updated":"角色已更新","removeConfirm":"移除后成员将失去访问资格，再次邀请需要重新注册。确认移除？","confirmMessage":"确认执行此操作？","confirmTitle":"操作确认","invalidRole":"请填写角色名称并选择至少一个模块","saved":"保存成功","deleteTitle":"删除确认","catalogError":"权限目录返回格式需核对，暂时无法配置角色","total":"共 {count} 项","deleteConfirm":"确定删除角色“{name}”？"},
+ permissionCatalog: {"title":"权限配置","selected":"已选择 {count} 项","selectAll":"全选全部权限","selectModule":"全选本模块","enabled":"已启用","disabled":"未启用","allow":"允许访问 {module}","readonly":"此模块仅提供查看权限","navigation":"权限模块","modules":{"deposit":"数字货币入金","exchange":"兑换","whitelist":"白名单管理","withdrawal":"法币出金","kyc":"企业认证","records":"交易记录"},"actions":{"deposit_address":"获取入金地址","exchange_submit":"提交兑换","whitelist_create":"新增白名单","whitelist_edit":"修改白名单","whitelist_delete":"删除白名单","whitelist_supplement":"提交补件","withdrawal_approve":"审批团队出金","withdrawal_submit":"提交出金","withdrawal_supplement":"提交补件","kyc_edit":"填写及修改","kyc_submit":"正式提交"}},
+ forbiddenPage: {"label":"访问受限","title":"暂无访问权限","hint":"如需访问，请联系主账号为你分配相应权限。","home":"返回首页","footer":"安全访问保护"},
+ invite: {
+ companyLabel: '所属代理', roleLabel: '分配角色',"title":"受邀注册","email":"邮箱","emailPlaceholder":"请输入邮箱","emailInvalid":"请输入有效的邮箱地址","code":"验证码","codePlaceholder":"请输入邮箱验证码","codeInvalid":"请输入6位数字验证码","sendCode":"获取验证码","register":"注册账户","unavailable":"邀请注册接口暂未接入，请稍后再试"},
   verify: {
     title: 'KYC认证',
     entryText: '{status}，请完成KYC认证后使用入金、兑换及出金。',
@@ -270,8 +278,9 @@ export default {
     },
   },
   country: { placeholder: '请选择国家／地区' },
-  identity: { payer: '付款人', payee: '收款人', company: '公司', individual: '个人' },
+  identity: { payer: '付款人', payee: '收款人', company: '公司', individual: '个人', submittedBy: '提交人：{name}' },
   menu: {
+    permissions: '团队管理',
     fiatDeposit: '法币入金',
     fiatDepositDetail: '法币入金详情',
     platform: '系统平台',
@@ -375,6 +384,8 @@ export default {
     helpMessage: '请联系平台客服重置双重认证',
   },
   dashboard: {
+    businessUnavailable: '您获授权的业务目前暂不可用',
+    businessUnavailableHint: '请联系主账号确认业务开关及角色权限。',
     currentRatio: '当前比例',
     availableBalance: '{currency} 可用余额',
     frozenBalance: '冻结 {amount} {currency}',
@@ -877,6 +888,12 @@ export default {
     title: '账户与安全',
     enterpriseAgent: '企业代理账户',
     loading: '资料加载中',
+    agentStatus: {
+      pendingActivation: '待激活',
+      active: '正常',
+      suspended: '暂停',
+      disabled: '停用',
+    },
     unknownStatus: '未知状态',
     accountInfo: '账户资料',
     managedBy: '资料由 MTPay 管理端维护',
@@ -914,3 +931,4 @@ export default {
     dialogSubtitle: '设置一个仅用于 MTPay 的高强度密码',
   },
 };
+

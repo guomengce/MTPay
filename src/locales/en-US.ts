@@ -1,4 +1,12 @@
 export default {
+ teamWithdrawal: {"rejectionReason":"Team rejection reason","pending":"Pending Team Approval","rejected":"Team Rejected","review":"Team Review","approve":"Approve","reject":"Reject","reason":"Rejection reason","reasonRequired":"Enter a rejection reason (up to 500 characters)","approveHint":"Approve this withdrawal request?","approved":"Approved and sent to platform review","rejectSuccess":"Rejected. The amount and fee have been released.","submitted":"Awaiting team approval. The amount and fee have been frozen.","platformSubmittedAt":"Team review time","cancel":"Cancel","confirm":"Confirm"},
+ teamTwoFactor: {"enabled":"Enabled","disabled":"Not enabled","disable":"Disable 2FA","confirm":"Disable two-factor authentication for “{name}”? They will need to set up their authenticator again to restore 2FA.","success":"Member two-factor authentication disabled"},
+ invitationFeedback: {"invalid":"Invalid invitation link","loading":"Loading invitation","expired":"Invitation expired. Contact the account owner to resend it.","revoked":"Invitation revoked","accepted":"Invitation already accepted. Please sign in.","pending":"This invitation cannot be accepted.","failed":"Unable to load invitation. Retry or contact the inviter.","registered":"Registration successful. Please sign in.","retry":"Retry","sent":"Code sent. Valid for {minutes} minutes."},
+ permissionManagement: {"title":"Team Management","team":"Team Members","role":"Role Management","module":"Management module","members":"Team Members","roles":"Roles","invite":"Invite User","addRole":"Add Role","editRole":"Edit Role","viewRole":"View Role","changeRole":"Edit Role","name":"Name","email":"Email","roleField":"Role","selectRole":"Select a role","cancel":"Cancel","save":"Save","close":"Close","sendInvite":"Send Invitation","roleName":"Role Name","description":"Description","memberCount":"Members","createdAt":"Created At","actions":"Actions","edit":"Edit","delete":"Delete","emptyRoles":"No roles. Adjust filters or add a role.","empty":"No data","rolePlaceholder":"Enter role name","search":"Search","reset":"Reset","keyword":"Search name or email","keywordLabel":"Name or email","all":"All statuses","memberStatus":"Member status","active":"Active","paused":"Disabled","pending":"Pending","expired":"Expired","revoked":"Revoked","status":"Status","invitedAt":"Invited At","joinedAt":"Joined At","disable":"Disable","enable":"Enable","remove":"Remove","resend":"Resend","revoke":"Revoke","sent":"Invitation email sent","mailFailed":"Invitation saved, but email delivery failed. Resend it from the list.","invalidMember":"Enter a name, valid email and role.","updated":"Role updated","removeConfirm":"This member will lose access and must register again if invited later. Remove this member?","confirmMessage":"Confirm this action?","confirmTitle":"Confirm Action","invalidRole":"Enter a role name and select at least one module.","saved":"Saved successfully","deleteTitle":"Confirm Deletion","catalogError":"The permission catalog format is unsupported. Role configuration is unavailable.","total":"{count} items","deleteConfirm":"Delete role “{name}”?"},
+ permissionCatalog: {"title":"Permission Settings","selected":"{count} selected","selectAll":"Select all permissions","selectModule":"Select all in module","enabled":"Enabled","disabled":"Disabled","allow":"Allow access to {module}","readonly":"This module only provides view permission.","navigation":"Permission modules","modules":{"deposit":"Crypto Deposit","exchange":"Swap","whitelist":"Whitelist","withdrawal":"Fiat Withdrawal","kyc":"KYC Verification","records":"Transactions"},"actions":{"deposit_address":"Get deposit address","exchange_submit":"Submit exchange","whitelist_create":"Add whitelist","whitelist_edit":"Edit whitelist","whitelist_delete":"Delete whitelist","whitelist_supplement":"Submit additional documents","withdrawal_approve":"Approve team withdrawals","withdrawal_submit":"Submit withdrawal","withdrawal_supplement":"Submit additional documents","kyc_edit":"Fill in and edit","kyc_submit":"Submit verification"}},
+ forbiddenPage: {"label":"ACCESS RESTRICTED","title":"Access not permitted","hint":"Please contact the account owner to request access.","home":"Back to Home","footer":"Secure access protection"},
+ invite: {
+ companyLabel: 'Agent', roleLabel: 'Assigned role',"title":"Accept Invitation","email":"Email","emailPlaceholder":"Enter your email","emailInvalid":"Enter a valid email address","code":"Verification Code","codePlaceholder":"Enter email verification code","codeInvalid":"Enter a 6-digit verification code","sendCode":"Send Code","register":"Create Account","unavailable":"Invitation registration is not available yet. Please try again later."},
   verify: {
     title: 'KYC Verification',
     entryText: '{status}. Complete KYC verification to use deposits, swaps and withdrawals.',
@@ -273,8 +281,9 @@ export default {
     },
   },
   country: { placeholder: 'Select a country / region' },
-  identity: { payer: 'Payer', payee: 'Payee', company: 'Company', individual: 'Individual' },
+  identity: { payer: 'Payer', payee: 'Payee', company: 'Company', individual: 'Individual', submittedBy: 'Submitted by: {name}' },
   menu: {
+    permissions: 'Team Management',
     fiatDeposit: 'Fiat deposit',
     fiatDepositDetail: 'Fiat deposit details',
     platform: 'Client Portal',
@@ -381,6 +390,8 @@ export default {
     helpMessage: 'Contact platform support to reset two-factor authentication',
   },
   dashboard: {
+    businessUnavailable: 'Your authorized services are currently unavailable',
+    businessUnavailableHint: 'Contact the account owner to check which services are enabled and review your role permissions.',
     currentRatio: 'Current ratio',
     availableBalance: 'Available {currency} balance',
     frozenBalance: 'Frozen {amount} {currency}',
@@ -889,6 +900,12 @@ export default {
     title: 'Account & Security',
     enterpriseAgent: 'Business agent account',
     loading: 'Loading profile',
+    agentStatus: {
+      pendingActivation: 'Pending activation',
+      active: 'Active',
+      suspended: 'Suspended',
+      disabled: 'Disabled',
+    },
     unknownStatus: 'Unknown status',
     accountInfo: 'Account information',
     managedBy: 'Managed by MTPay administrators',
@@ -926,3 +943,4 @@ export default {
     dialogSubtitle: 'Set a strong password used only for MTPay',
   },
 };
+

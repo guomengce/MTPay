@@ -10,7 +10,6 @@
       }}</el-tag>
     </header>
     <div class="payment-card__body">
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <template v-if="status">
         <el-alert
           v-if="!status.two_factor_enabled"

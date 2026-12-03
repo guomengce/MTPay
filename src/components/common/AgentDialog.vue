@@ -1,6 +1,7 @@
 <template>
   <el-dialog
     v-bind="$attrs"
+    :modal-class="['agent-dialog-overlay', $attrs['modal-class']].filter(Boolean).join(' ')"
     :model-value="modelValue"
     :width="width"
     :class="['agent-dialog', `agent-dialog--${tone}`]"
@@ -59,6 +60,20 @@ const emit = defineEmits<{
   --agent-dialog-soft: #edf8fc;
   --agent-dialog-border: #b9deea;
 
+  .el-dialog__header,
+  .el-dialog__footer {
+    flex: 0 0 auto;
+  }
+
+  .el-dialog__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .el-dialog__header {
     overflow: hidden;
     background: radial-gradient(circle at 8% -80%, rgb(37 99 235 / 8%) 0, transparent 58%),
@@ -85,5 +100,27 @@ const emit = defineEmits<{
   &__copy { min-width: 0; }
   &__copy h2 { margin: 0; color: var(--portal-text); font-size: 18px; line-height: 1.4; }
   &__copy p { margin: 4px 0 0; color: var(--portal-text-secondary); font-size: 13px; }
+}
+
+@include mobile {
+  .agent-dialog-overlay {
+    top: var(--app-viewport-top, 0px);
+    bottom: auto;
+    height: var(--app-viewport-height, 100dvh);
+
+    .el-overlay-dialog {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+    }
+  }
+
+  .agent-dialog {
+    max-height: calc(var(--app-viewport-height, 100dvh) - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: 0 auto;
+
+    .el-dialog__footer {
+      gap: 12px;
+    }
+  }
 }
 </style>

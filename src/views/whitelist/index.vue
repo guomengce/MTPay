@@ -7,9 +7,13 @@
           <h1>{{ t('whitelist.title') }}</h1>
         </div>
       </div>
-      <el-button type="primary" :icon="Plus" @click="submitDialogVisible = true">{{
-        t('whitelist.add')
-      }}</el-button>
+      <el-button
+        v-if="can('whitelist.create')"
+        type="primary"
+        :icon="Plus"
+        @click="submitDialogVisible = true"
+        >{{ t('whitelist.add') }}</el-button
+      >
     </header>
     <section class="whitelist-page__workspace">
       <WhitelistListPanel
@@ -63,6 +67,8 @@
 </template>
 
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 /**
  * 白名单页面
  * - 通过 useWhitelistManagement 串联列表 / 详情 / 提交 / 补件 / 附件；
@@ -273,7 +279,7 @@ onMounted(async () => {
   const requestedId = Number(route.query.id);
   const initialItem = list.value.find((item) => item.id === requestedId) ?? list.value[0];
   if (initialItem) await selectItem(initialItem);
-  if (route.query.action === 'create') {
+  if (route.query.action === 'create' && can('whitelist.create')) {
     submitDialogVisible.value = true;
     void router.replace({ name: 'Whitelist' });
   }

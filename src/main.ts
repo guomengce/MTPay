@@ -4,6 +4,7 @@ import 'element-plus/dist/index.css';
 import 'remixicon/fonts/remixicon.css';
 
 import App from './App.vue';
+import { setupMobileViewport } from './utils/mobileViewport';
 import { i18n } from './locales';
 import router from './router';
 import { pinia } from './stores';
@@ -11,6 +12,9 @@ import { useAuthStore } from './stores/modules/auth';
 import { setupIdleLogout } from './utils/idleLogout';
 import './router/guard';
 import './styles/index.scss';
+
+const stopMobileViewport = setupMobileViewport();
+if (import.meta.hot) import.meta.hot.dispose(stopMobileViewport);
 
 const app = createApp(App);
 

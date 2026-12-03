@@ -43,7 +43,7 @@ onMounted(() => {
   syncDevice();
   window.addEventListener('resize', syncDevice);
 });
-watch(()=>authStore.cryptoEnabled,()=>routeStore.generateMenus(featureRoutes));
+watch(()=>authStore.userInfo,()=>routeStore.generateMenus(featureRoutes));
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', syncDevice);
@@ -56,6 +56,7 @@ onBeforeUnmount(() => {
   display: flex;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--portal-bg);
 
@@ -72,6 +73,7 @@ onBeforeUnmount(() => {
     display: flex;
     flex: 1;
     min-width: 0;
+    min-height: 0;
     height: 100%;
     flex-direction: column;
     background: var(--portal-bg);
@@ -99,9 +101,18 @@ onBeforeUnmount(() => {
   }
 
   @include mobile {
+    position: fixed;
+    top: var(--app-viewport-top, 0px);
+    left: 0;
+    height: var(--app-viewport-height, 100dvh);
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+
     .app-layout__aside {
       position: fixed;
-      inset: 0 auto 0 0;
+      inset: var(--app-viewport-top, 0px) auto auto 0;
+      height: var(--app-viewport-height, 100dvh);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       z-index: 20;
       width: var(--portal-aside-width);
       flex-basis: var(--portal-aside-width);

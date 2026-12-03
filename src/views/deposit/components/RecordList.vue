@@ -53,7 +53,7 @@
       <el-table-column :label="t('deposit.status')" min-width="120">
         <template #default="{ row }">
           <StatusBadge
-            :label="statusOptions.find((item) => item.value === row.status)?.label || row.status_name"
+            :label="statusOptions.find((item) => item.value === row.status)?.label || t('account.unknownStatus')"
             :type="statusMap[row.status as DepositStatus]?.type"
             :effect="statusMap[row.status as DepositStatus]?.effect"
           />
@@ -138,7 +138,7 @@ const statusOptions = computed(() => [
 
 const cardItems = computed<ResponsiveCardItem[]>(() => props.list.map((row) => ({
   key: String(row.id), title: row.order_no, subtitle: formatTime(row.submitted_at),
-  status: { label: statusOptions.value.find((item) => item.value === row.status)?.label || row.status_name, type: statusMap[row.status]?.type, effect: statusMap[row.status]?.effect },
+  status: { label: statusOptions.value.find((item) => item.value === row.status)?.label || t('account.unknownStatus'), type: statusMap[row.status]?.type, effect: statusMap[row.status]?.effect },
   pending: statusMap[row.status]?.effect === 'pending', accent: 'success',
   fields: [
     { label: t('deposit.currencyNetwork'), value: `${row.currency.code} · ${row.network.code}`, strong: true },

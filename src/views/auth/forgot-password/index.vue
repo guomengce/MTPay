@@ -100,6 +100,8 @@ function goToLogin() {
 </script>
 
 <style scoped lang="scss">
+@use "@/styles/auth-layout.scss" as authLayout;
+
 .forgot-page {
   position: relative;
   display: grid;
@@ -197,4 +199,8 @@ function goToLogin() {
     padding: 34px 22px 28px;
   }
 }
+
+.forgot-page { @include authLayout.mobile-page; }
+.forgot-card { @include authLayout.mobile-card; }
+@include mobile { .forgot-page { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 </style>

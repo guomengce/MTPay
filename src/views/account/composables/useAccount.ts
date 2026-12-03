@@ -27,8 +27,8 @@ export function useAccount() {
       const result = await authApi.fetchAgentProfile();
       profile.value = result;
       authStore.setUserInfo({
-        id: String(result.id),
-        name: result.company_name,
+        id: String(result.account_id ?? result.id),
+        name: result.is_owner === false ? (result.member_name?.trim() || result.email) : result.company_name,
         role: 'agent',
         agentCode: result.agent_code,
         companyName: result.company_name,
@@ -38,6 +38,14 @@ export function useAccount() {
         statusName: result.status_name,
         activatedAt: result.activated_at,
         lastLoginAt: result.last_login_at,
+        isOwner: result.is_owner,
+        accountId: result.account_id,
+        agentId: result.agent_id,
+        memberName: result.member_name,
+        teamRole: result.role,
+        menus: result.menus,
+        actions: result.actions,
+        businessAvailable: result.business_available,
         cryptoEnabled: Boolean(result.crypto_enabled),
       });
     } finally {

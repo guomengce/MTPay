@@ -1,5 +1,6 @@
 <template><ResponsiveCardList :items="items" @action="handleAction" /></template>
 <script setup lang="ts">
+import { transactionPendingEffect, transactionStatusKey } from '@/utils/statusTranslation';
 import { formatMoney } from '@/utils/formatMoney';
 
 import { computed } from 'vue';
@@ -25,16 +26,9 @@ const items = computed<ResponsiveCardItem[]>(() =>
     key: row.transaction_key,
     title: row.order_no,
     subtitle: row.submitted_at || '—',
-    status: { label: statusLabel(row), type: statusType(row), effect: statusEffect(row) },
-    pending: Boolean(statusEffect(row)),
-    accent:
-      row.business_type === 'deposit' || row.business_type === 'manual_increase'
-        ? 'success'
-        : row.business_type === 'exchange'
-          ? 'warning'
-          : row.business_type === 'manual_decrease'
-            ? 'danger'
-            : 'primary',
+    status: { label: statusLabel(row), type: statusType(row), effect: transactionPendingEffect(row) },
+    pending: Boolean(transactionPendingEffect(row)),
+    accent: 'primary',
     fields: [
       {
         label: t('records.type'),
@@ -68,8 +62,7 @@ function canViewDetail(row: TransactionItem) {
   return hasTransactionDetailRoute(row);
 }
 function statusLabel(row: TransactionItem) {
-  const key = row.status_group === 'needs_supplement' ? 'supplement' : row.status_group;
-  return t(`records.${key}`);
+  return t(transactionStatusKey(row));
 }
 function statusType(row: TransactionItem): StatusBadgeType {
   if (row.status_group === 'completed') return 'success';
@@ -77,11 +70,6 @@ function statusType(row: TransactionItem): StatusBadgeType {
   if (row.status_group === 'failed') return 'gray';
   if (row.status_group === 'processing') return 'primary';
   return 'warning';
-}
-function statusEffect(row: TransactionItem) {
-  return row.status_group === 'pending' || row.status_group === 'needs_supplement'
-    ? 'pending'
-    : undefined;
 }
 function contentLabel(row: TransactionItem) {
   if (row.business_type === 'manual_increase' || row.business_type === 'manual_decrease')

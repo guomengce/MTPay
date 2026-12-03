@@ -1,6 +1,17 @@
 <template>
   <div>
-    <template v-if="!readonly">
+    <section
+      v-if="detail.status === 8 && detail.team_rejection_reason?.trim()"
+      class="wd-team-rejection"
+      role="alert"
+    >
+      <i class="ri-error-warning-line" aria-hidden="true" />
+      <div>
+        <h2>{{ t('teamWithdrawal.rejectionReason') }}</h2>
+        <p>{{ detail.team_rejection_reason }}</p>
+      </div>
+    </section>
+    <template v-if="!readonly && ![7, 8].includes(detail.status)">
       <div v-for="action in supplementActions" :key="action.mode" class="wd-request">
         <div class="wd-request__copy">
           <h2>
@@ -8,9 +19,13 @@
           </h2>
           <p>{{ action.requirement }}</p>
         </div>
-        <el-button type="warning" :icon="Upload" @click="emit('supplement', action.mode)">{{
-          t('withdrawal.supplement')
-        }}</el-button>
+        <el-button
+          v-if="can('withdrawal.supplement')"
+          type="warning"
+          :icon="Upload"
+          @click="emit('supplement', action.mode)"
+          >{{ t('withdrawal.supplement') }}</el-button
+        >
       </div>
     </template>
     <div v-if="reviewFields.length" class="wd-review">
@@ -25,6 +40,8 @@
   </div>
 </template>
 <script setup lang="ts">
+import { usePermission } from '@/composables/usePermission';
+const { can } = usePermission();
 import { computed, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { WithdrawalOrderDetail } from '@/api/modules/withdrawal';

@@ -1,13 +1,18 @@
 <template>
   <main v-loading="loading" class="wd-page">
-    <button class="app-back-button wd-back" type="button" @click="router.push('/withdrawal')">
-      <i class="ri-arrow-left-line" />{{ t('withdrawal.back') }}</button
-    ><WithdrawalDetailContent
+    <DetailToolbar :actor="detail?.submitted_by" class="wd-toolbar"
+      ><button class="app-back-button wd-back" type="button" @click="router.push('/withdrawal')">
+        <i class="ri-arrow-left-line" />{{ t('withdrawal.back') }}
+      </button></DetailToolbar
+    >
+    <WithdrawalDetailContent
       v-if="detail"
       :detail="detail"
       :readonly="false"
       @supplement="openSupplement"
-    /><el-empty v-else-if="!loading" :description="t('withdrawal.notFound')" /><SupplementDialog
+      ><template #actions
+        ><TeamReviewPanel :key="detail.id" :detail="detail" :refresh="reload" @updated="reload" /></template></WithdrawalDetailContent
+    ><el-empty v-else-if="!loading" :description="t('withdrawal.notFound')" /><SupplementDialog
       :key="String(route.params.id)"
       v-model="dialogVisible"
       :row="detail"
@@ -24,6 +29,8 @@
   </main>
 </template>
 <script setup lang="ts">
+import TeamReviewPanel from '../components/TeamReviewPanel.vue';
+import DetailToolbar from '@/components/detail/DetailToolbar.vue';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -40,6 +47,7 @@ const { submit, submitRisk, uploadFile, submitting } = useWithdrawalSupplement()
 const mode = ref<'business' | 'risk'>('business');
 const dialogVisible = ref(false);
 function allowed(value: 'business' | 'risk') {
+  if (!detail.value || [7, 8].includes(detail.value.status)) return false;
   return value === 'business'
     ? detail.value?.available_actions?.can_supplement_withdrawal === true
     : detail.value?.risk?.can_supplement_risk === true;
@@ -83,3 +91,9 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style scoped lang="scss">
+.wd-toolbar {
+  margin-bottom: 20px;
+}
+</style>

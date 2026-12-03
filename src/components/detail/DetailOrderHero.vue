@@ -22,14 +22,14 @@
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import type { StatusBadgeEffect, StatusBadgeType } from '@/components/admin/StatusBadge.vue';
 
-defineProps<{
+withDefaults(defineProps<{
   showStatus?: boolean;
   eyebrow: string;
   orderNo: string;
   status: string;
   statusType: StatusBadgeType;
   statusEffect?: StatusBadgeEffect;
-}>();
+}>(), { showStatus: true });
 </script>
 
 <style scoped lang="scss">

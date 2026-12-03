@@ -1,3 +1,5 @@
+@use './breakpoints.scss' as *;
+
 *,
 *::before,
 *::after {
@@ -48,4 +50,17 @@ html[lang='en-US'] :is(h1, h2, h3, h4, h5, h6) {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Allow scrolling while excluding browser pinch zoom, including teleported dialogs. */
+html {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+}
+@include mobile {
+  html { overflow: hidden; }
+  // Avoid iOS focus zoom shifting the viewport while opening a form.
+  input, textarea, select, .el-input__inner, .el-textarea__inner {
+    font-size: 16px;
+  }
 }

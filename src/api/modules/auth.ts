@@ -14,6 +14,14 @@ import { createLoginEnvelope } from '@/utils/loginCrypto';
  * 代理账户 Profile 字段，登录、激活、查看资料接口共用。
  */
 export interface AgentProfile {
+  is_owner: boolean;
+  account_id: number;
+  agent_id: number;
+  member_name: string | null;
+  role: { id: number; name: string; description: string } | null;
+  menus: string[];
+  actions: string[];
+  business_available: boolean;
   id: number;
   agent_code: string;
   company_name: string;

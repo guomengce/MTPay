@@ -3,7 +3,7 @@
     <DetailOrderHero
       :eyebrow="t('records.' + transaction.business_type)"
       :order-no="transaction.order_no"
-      :status="transaction.status_name"
+      :status="t(transactionStatusKey(transaction))"
       :status-type="increase ? 'success' : 'danger'"
     />
     <DetailCard
@@ -79,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { transactionStatusKey } from '@/utils/statusTranslation';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type {

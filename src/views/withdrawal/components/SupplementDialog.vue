@@ -153,6 +153,7 @@ async function sendSupplement() {
   font-size: 32px;
 }
 .supplement-requirement {
+  overflow-wrap: anywhere;
   margin-bottom: 20px;
   padding: 12px 14px;
   background: #fff9ed;

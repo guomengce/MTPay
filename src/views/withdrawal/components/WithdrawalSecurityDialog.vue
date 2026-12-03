@@ -26,14 +26,13 @@
         <h3>{{ stepTitle }}</h3>
       </div>
     </template>
-    <el-alert
-      v-if="error"
-      :title="uncertain ? t('withdrawalSecurity.uncertain') : error"
-      type="error"
-      :closable="false"
-    />
     <div v-if="step === 'overview'" class="security-options">
-      <button type="button" :disabled="busy || expired || uncertain" @click="step = 'password'">
+      <button
+        type="button"
+        :class="{ 'is-complete': passwordEntered }"
+        :disabled="busy || expired || uncertain"
+        @click="step = 'password'"
+      >
         <span class="security-options__leading two-factor"
           ><i class="ri-lock-password-line"
         /></span>
@@ -79,7 +78,6 @@
       <el-form-item
         required
         :label="t('paymentPassword.title')"
-        :error="passwordInvalid ? t('paymentPassword.formatInvalid') : ''"
       >
         <PaymentPasswordInput
           v-model="passwordDraft"
@@ -111,7 +109,6 @@
               : 'withdrawalSecurity.authenticatorCode',
           )
         "
-        :error="invalid ? t('withdrawalSecurity.codeInvalid') : ''"
       >
         <el-input
           v-model="code"
@@ -149,7 +146,7 @@
           :disabled="!ready || busy || !passwordEntered"
           :loading="busy && !sendingEmail"
           @click="confirm"
-          >{{ t('withdrawalSecurity.submitWithdrawal') }}</el-button
+          >{{ t(approval ? 'teamWithdrawal.approve' : 'withdrawalSecurity.submitWithdrawal') }}</el-button
         >
         <el-button
           v-else-if="step === 'password'"
@@ -196,6 +193,7 @@ const props = defineProps<{
   error: string;
   resendSeconds: number;
   ready: boolean;
+  approval?: boolean;
 }>();
 const emit = defineEmits<{
   (e: 'close'): void;
@@ -234,7 +232,10 @@ const passwordEntered = computed(() => /^[0-9]{6}$/.test(paymentPassword.value))
 function savePassword() {
   if (props.busy || props.expired || props.uncertain) return;
   passwordInvalid.value = !/^[0-9]{6}$/.test(passwordDraft.value);
-  if (passwordInvalid.value) return;
+  if (passwordInvalid.value) {
+    ElMessage.warning(t('paymentPassword.formatInvalid'));
+    return;
+  }
   paymentPassword.value = passwordDraft.value;
   step.value = 'overview';
 }
@@ -242,7 +243,6 @@ function confirm() {
   passwordInvalid.value = !/^[0-9]{6}$/.test(paymentPassword.value);
   if (!passwordInvalid.value && props.ready && !props.busy) {
     emit('confirm', paymentPassword.value);
-    paymentPassword.value = '';
   }
 }
 const invalid = ref(false);
@@ -289,6 +289,9 @@ watch(
   () => props.error,
   (value) => {
     if (value) {
+      if (props.expired || props.uncertain || value === t('withdrawalSecurity.sendFirst') || value === t('withdrawalSecurity.invalidResponse')) {
+        ElMessage.error(props.uncertain ? t('withdrawalSecurity.uncertain') : value);
+      }
       code.value = '';
       paymentPassword.value = '';
       passwordDraft.value = '';
@@ -308,6 +311,7 @@ function verify() {
   )
     return;
   invalid.value = !/^\d{6}$/.test(code.value);
+  if (invalid.value) ElMessage.warning(t('withdrawalSecurity.codeInvalid'));
   if (!invalid.value) emit('verify', step.value, code.value);
 }
 </script>
@@ -371,10 +375,14 @@ function verify() {
 
 .security-options > button:disabled {
   cursor: default;
+}
+
+.security-options > button:disabled,
+.security-options > button.is-complete {
   opacity: 0.65;
 }
 
-.security-options > button:hover {
+.security-options > button:not(:disabled):not(.is-complete):hover {
   border-color: #52c7bd;
   background: #f7fcfb;
 }

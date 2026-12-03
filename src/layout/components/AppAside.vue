@@ -69,7 +69,7 @@ function isActive(path: string) {
 .app-aside {
   position: relative;
   display: flex;
-  height: 100vh;
+  height: 100%;
   min-width: 0;
   flex-direction: column;
   background: linear-gradient(180deg, #ffffff 0%, #f5fbff 55%, #eefaff 100%);

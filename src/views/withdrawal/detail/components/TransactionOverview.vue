@@ -345,11 +345,24 @@ async function copyWithdrawalSummary() {
 }
 
 @include mobile {
+  .section-title {
+    padding: 12px 14px 8px;
+  }
+
   .amounts {
     padding: 0 12px 12px;
 
     > .section-title {
       margin: 0 -12px;
+    }
+
+    &__rows {
+      padding-top: 6px;
+    }
+
+    &__rows > div {
+      min-height: 40px;
+      padding: 5px 6px;
     }
 
     &__rows > div strong {
@@ -359,11 +372,16 @@ async function copyWithdrawalSummary() {
     &__rows .is-result strong {
       font-size: 21px;
     }
+
+    &__rows .is-result {
+      min-height: 46px;
+    }
   }
 
   .parties__grid {
-    padding: 14px;
-    grid-template-columns: 1fr;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
 </style>
